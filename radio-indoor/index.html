@@ -1251,6 +1251,8 @@ body.studio {
 .studio-preview .preview-list--compact { gap: 4px; }
 
 .studio-side .wallet {
+  display: flex;
+  flex-direction: column;
   background: radial-gradient(ellipse at 100% 0%, #527afd 0%, transparent 70%), linear-gradient(130deg, #1f51ce, #263d6e);
   color: #fff;
   border: 1px solid #244aa5;
@@ -1278,7 +1280,7 @@ body.studio {
 .studio-side .wallet-plan-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 3px 7px; }
 .studio-side .wallet-plan-controls .wallet-plan { font-size: .72rem; }
 .studio-side .wallet-plan-controls .wallet-help { font-size: .75rem; white-space: nowrap; padding-inline: 0; }
-.studio-side .wallet .wallet-actions { grid-template-columns: 1fr 1fr; margin-top: 6px; }
+.studio-side .wallet .wallet-actions { grid-template-columns: 1fr 1fr; flex: 1; align-content: center; margin-top: 6px; }
 .studio-side .wallet .wallet-help { min-height: 25px; padding-block: 2px; text-align: left; }
 .studio-side .wallet .btn.on-blue {
   background: #ffffff16;
