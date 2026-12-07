@@ -296,10 +296,11 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 @media(max-width: 600px) {
   .eds-content { padding: 10px 10px 14px; }
   .eds-breadcrumb { margin-bottom: 7px; }
-  .eds-list-header { flex-wrap:wrap; gap:5px; padding:6px 7px; }
+  .eds-list-header { flex-wrap:nowrap; gap:5px; padding:6px 7px; }
   .eds-list-header > .btn { min-height:32px; font-size:.76rem; }
-  .eds-point-search { flex:0 1 100%; order:1; }
+  .eds-point-search { flex:1 1 0; max-width:160px; order:0; min-height:32px; }
   .eds-point-search input { font-size:1rem; }
+  .eds-point-search input::placeholder { font-size:.76rem; }
   .eds-public-status { padding:4px 6px; font-size:.72rem; }
   .eds-point-title h1 { font-size:.99rem; }
   .eds-point-controls { padding-block:6px 7px; }
@@ -2482,7 +2483,7 @@ function renderList() {
   const isPublic = state.settings.isPublic;
   const status = isPublic ? 'Página pública ativa' : 'Página pública desativada';
   const shortStatus = isPublic ? 'Página ativa' : 'Página desativada';
-  const add = '<a class="btn primary eds-add-point" href="#novo-ponto">' + icon('plus') + ' Cadastrar ponto</a>';
+  const add = '<a class="btn primary eds-add-point" href="#novo-ponto">' + icon('plus') + ' <span class="eds-desktop-label">Cadastrar ponto</span><span class="eds-mobile-label">Novo ponto</span></a>';
 
   $('#adminMain').innerHTML = `
     <div class="eds-breadcrumb"><strong>Página de Vendas</strong></div>
