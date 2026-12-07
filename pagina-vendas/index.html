@@ -624,8 +624,23 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 }
 @media(max-width:350px) { .sales-header-inner { grid-template-columns:minmax(105px,1fr) auto; } .sales-nav { flex-wrap:wrap; gap:2px; } .sales-nav a { padding-inline:5px; font-size:.72rem; } .sales-nav .icon { width:14px; height:14px; } }
 
-.sales-intro { background-color:#142d4b; background-position:center 43%; background-size:cover; color:white; }
-.sales-intro-inner { display:grid; grid-template-columns:minmax(0,1.04fr) minmax(320px,1fr); align-items:center; gap:14px clamp(14px,4vw,56px); padding-block:15px; }
+.sales-intro {
+  margin-block-start:10px;
+  border-radius:14px;
+  overflow:hidden;
+  background-color:#142d4b;
+  background-position:center 43%;
+  background-size:cover;
+  color:white;
+}
+.sales-intro-inner {
+  display:grid;
+  grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+  align-items:center;
+  gap:18px clamp(20px,3.25vw,50px);
+  padding-block:clamp(14px,1.45vw,22px);
+  padding-inline:clamp(12px,1.5vw,22px);
+}
 .sales-intro-copy { max-width:560px; padding-block:6px; }
 .sales-intro-copy .eyebrow { color:var(--sales-accent); margin-bottom:4px; }
 .sales-intro h1 { color:var(--sales-hero-title); font-size:clamp(1.9rem,3.48vw,3.04rem); line-height:1.05; letter-spacing:-.051em; text-wrap:balance; }
@@ -634,22 +649,54 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 .sales-intro-copy .btn { min-height:35px; padding:5px 9px; font-size:.81rem; }
 .sales-explore { background:var(--sales-accent); color:#183858; border-color:transparent; }
 .sales-explore:hover { background:#fff; color:#183858; }
-.sales-map-panel { width:min(100%,410px); min-width:0; justify-self:center; border:1px solid #d4e1ef; border-radius:8px; background:white; box-shadow:0 4px 14px #0b203e38; color:#183858; overflow:hidden; }
-.sales-map-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 8px; padding:6px 8px; }
+.sales-map-panel {
+  width:100%;
+  min-width:0;
+  border:1px solid #d4e1ef;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 8px 28px #081a3c40;
+  color:#183858;
+  overflow:hidden;
+}
+.sales-map-head {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:7px 12px;
+  padding:10px 12px 9px;
+}
 .sales-map-head > div { min-width:0; }
-.sales-map-head h2 { color:#17395d; font-size:.98rem; letter-spacing:-.02em; }
-#salesMapCount { display:block; font-size:.75rem; color:#435879; }
-.sales-map-actions { display:flex; align-items:center; gap:4px; min-width:0; }
-.sales-map-actions select { width:clamp(91px,24vw,147px); min-width:0; min-height:32px; padding:4px 23px 4px 6px; font-size:.78rem; background-position:right 5px center; }
-.sales-map-toggle { min-height:32px; }
+.sales-map-head h2 { color:#17395d; font-size:1.07rem; line-height:1.24; letter-spacing:-.02em; }
+#salesMapCount { display:block; margin-top:2px; font-size:.8rem; line-height:1.25; color:#435879; }
+.sales-map-actions { display:flex; align-items:center; gap:6px; min-width:0; }
+.sales-map-actions select {
+  width:clamp(114px,12vw,184px);
+  min-width:0;
+  min-height:36px;
+  padding:5px 25px 5px 9px;
+  font-size:.82rem;
+  background-position:right 7px center;
+}
+.sales-map-actions .map-card-action { min-height:36px; }
+.sales-map-actions .map-credit-button { width:28px; }
+.sales-map-toggle {
+  gap:6px;
+  padding-inline:9px;
+  border:1px solid #cdddf0;
+  border-radius:7px;
+  background:#f1f7ff;
+  color:#174f91;
+  font-size:.81rem;
+}
 .sales-map-toggle .icon { width:14px; height:14px; }
-#salesMapDialog { width:min(1040px,calc(100% - 18px)); max-height:calc(100dvh - 16px); padding:0; border:0; border-radius:18px; background:white; box-shadow:0 22px 68px #08132664; }
+#salesMapDialog { width:min(1040px,calc(100% - 18px)); max-height:calc(100dvh - 16px); padding:0; border:0; border-radius:14px; background:white; box-shadow:0 22px 68px #08132664; }
 #salesMapDialog::backdrop { background:#112442ab; }
-#salesMapDialog .sales-map-panel { width:100%; box-shadow:none; }
+#salesMapDialog .sales-map-panel { border:0; border-radius:0; box-shadow:none; }
 #salesMapDialog #salesMap { height:min(70dvh,660px); }
-#salesMapDialog .sales-map-actions select { width:clamp(91px,27vw,245px); }
-.sales-map-frame { position:relative; isolation:isolate; margin:0 7px 7px; overflow:hidden; border:1px solid #d4e1ef; border-radius:5px; }
-#salesMap { height:clamp(150px,12vw,170px); background:#e8eff5; }
+#salesMapDialog .sales-map-actions select { width:clamp(114px,27vw,245px); }
+.sales-map-frame { position:relative; isolation:isolate; margin:0 8px 8px; overflow:hidden; border:1px solid #d4e1ef; border-radius:8px; }
+#salesMap { height:clamp(205px,17vw,255px); background:#e8eff5; }
 .sales-map-status { position:absolute; z-index:950; bottom:20px; left:7px; max-width:calc(100% - 14px); margin:0; padding:3px 6px; border-radius:4px; background:#fff; color:#344e6f; font-size:.72rem; box-shadow:0 1px 4px #18304720; pointer-events:none; }
 .sales-map-dot { display:grid; place-items:center; border:2px solid #fff; border-radius:50%; box-shadow:0 1px 5px #15365d66; background:#1765c5; color:#fff; font-size:12px; font-weight:750; }
 .sales-map-cluster { background:#0b529d; border:3px solid #eff6ff; }
@@ -662,7 +709,7 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 .sales-map-popup .btn { display:block; min-height:27px; padding:3px 5px; font-size:.75rem; text-align:left; white-space:normal; }
 .sales-map-popup .map-directions { display:inline-block; margin-top:3px; }
 .sales-partners { background:#102741a8; border-top:1px solid #e3effa28; }
-.sales-partners-inner { display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr); align-items:center; gap:7px 10px; padding-block:3px; }
+.sales-partners-inner { display:grid; grid-template-columns:minmax(0,auto) minmax(0,1fr); align-items:center; gap:7px 10px; padding:3px clamp(12px,1.5vw,22px); }
 .sales-partners-heading h2 { max-width:17ch; color:#fff; font-size:.78rem; line-height:1.18; letter-spacing:-.015em; overflow-wrap:anywhere; }
 .sales-partners-heading span { display:block; margin-top:1px; font-size:.65rem; line-height:1.14; color:#d4e2f4; }
 .sales-partners-window { overflow:hidden; min-width:0; }
@@ -677,39 +724,30 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
   .sales-partners-window { overflow-x:auto; }
   .sales-partners-track [aria-hidden] { display:none; }
 }
-.sales-intro-inner > .sales-map-panel { width:100%; }
-@media(min-width:701px) {
-  #public .sales-intro-inner {
-    width:100%; max-width:none; min-height:clamp(248px,20.8vw,310px);
-    grid-template-columns:minmax(0,59fr) minmax(0,41fr); gap:0; align-items:stretch; padding-block:0;
-  }
-  .sales-intro-copy {
-    align-self:center; max-width:none; padding-block:21px;
-    padding-inline:max(clamp(11px,2vw,28px),calc((100vw - 1440px) / 2)) 14px;
-  }
-  .sales-intro h1 { max-width:560px; }
-  .sales-intro-inner > .sales-map-panel {
-    display:grid; grid-template-rows:auto minmax(151px,1fr); align-self:stretch;
-    border:0; box-shadow:none;
-  }
-  .sales-intro-inner .sales-map-actions select { width:clamp(91px,12vw,147px); }
-  .sales-intro-inner .sales-map-frame { min-height:0; }
-  .sales-intro-inner #salesMap { height:100%; }
+@media(min-width:761px) and (max-width:1000px) {
+  .sales-intro-inner .sales-map-head { grid-template-columns:minmax(0,1fr); }
+  .sales-intro-inner .sales-map-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; }
+  .sales-intro-inner .sales-map-actions select { width:100%; }
 }
-@media(max-width:700px) {
-  .sales-intro-inner { grid-template-columns:minmax(0,1fr); gap:8px; padding-block:10px; }
+@media(max-width:760px) {
+  .sales-intro-inner { grid-template-columns:minmax(0,1fr); gap:12px; padding-block:13px; }
   .sales-intro-copy { padding-block:1px; }
-  .sales-intro h1 { font-size:clamp(1.45rem,5.9vw,2.25rem); max-width:22ch; }
-  .sales-intro-copy > p:not(.eyebrow) { margin-top:5px; font-size:.83rem; }
-  .sales-intro-copy .actions { margin-top:6px; }
-  .sales-intro-copy .btn { min-height:31px; font-size:.76rem; }
-  #salesMap { height:150px; }
+  .sales-intro h1 { font-size:clamp(1.55rem,5.9vw,2.25rem); max-width:26ch; }
+  .sales-intro-copy > p:not(.eyebrow) { margin-top:5px; font-size:.88rem; }
+  .sales-intro-copy .actions { margin-top:7px; }
+  .sales-intro-copy .btn { min-height:33px; font-size:.79rem; }
+  #salesMap { height:clamp(180px,37vw,230px); }
   .sales-partners-inner { gap:6px; }
   .sales-partners-heading { max-width:110px; line-height:1.18; }
   .sales-partners-heading h2 { font-size:.73rem; }
   .sales-partners-heading span { font-size:.61rem; }
   .sales-partners-track li { width:102px; height:30px; padding-inline:6px; }
   .sales-partners-track img { max-width:75px; height:24px; padding-inline:4px; }
+}
+@media(max-width:530px) {
+  .sales-map-head { grid-template-columns:minmax(0,1fr); padding:9px 9px 8px; }
+  .sales-map-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; }
+  .sales-map-actions select, #salesMapDialog .sales-map-actions select { width:100%; }
 }
 </style>
 <style>
@@ -1417,8 +1455,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </header>
 <main id="conteudo" tabindex="-1">
 <div id="publicContent">
-<section class="sales-intro" id="apresentacao" aria-labelledby="salesTagline">
-  <div class="shell sales-intro-inner">
+<section class="shell sales-intro" id="apresentacao" aria-labelledby="salesTagline">
+  <div class="sales-intro-inner">
     <div class="sales-intro-copy">
       <p class="eyebrow"><span></span> Mídia indoor</p>
       <h1 id="salesTagline">Sua marca no caminho de quem importa.</h1>
@@ -1441,7 +1479,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </section>
   </div>
   <section class="sales-partners" id="salesPartners" aria-labelledby="salesPartnersTitle" hidden>
-    <div class="shell sales-partners-inner">
+    <div class="sales-partners-inner">
       <div class="sales-partners-heading"><h2 id="salesPartnersTitle">Parceiros da rede</h2><span id="salesPartnersDemo">Marcas ilustrativas</span></div>
       <div class="sales-partners-window"><div class="sales-partners-track" id="salesPartnersTrack"></div></div>
     </div>
@@ -1673,7 +1711,7 @@ const initial = {
     ...newDemoPoints
   ],
   settings:{
-    isPublic:true, legal:'', company:'AlphaSignage', email:'', phone:'', logo:[], title:'Sua marca no caminho de quem importa.',
+    isPublic:true, legal:'', company:'AlphaSignage', email:'', phone:'', logo:[], background:[], title:'Sua marca no caminho de quem importa.',
     primary:'#1765c5',secondary:'#ccf4e5',titleColor:'#ffffff',textColor:'#142b4b',
     campaigns:{enabled:true,title:'Anúncios anteriores',photos:[]},partners:{enabled:true,title:'Referências e parcerias',photos:[]},reviews:{enabled:true,title:'Feedbacks e avaliações',photos:[]}
   },
@@ -1770,7 +1808,7 @@ initial.demoMediaDurationRevision = 1;
 initial.locations = Object.fromEntries(initial.points.map(point => ['local-' + point.id,locationFromLegacyPoint(point)]));
 initial.points = initial.points.map(point => commercialPoint(point,'local-' + point.id));
 const sections = [['campaigns','Anúncios anteriores'],['partners','Referências e parcerias'],['reviews','Feedbacks e avaliações']];
-const imageRules = {logo:[1,'400 × 400'],campaigns:[10,'580 × 350'],partners:[5,'500 × 500'],reviews:[10,'580 × 350'],photos:[10,'300 × 250']};
+const imageRules = {logo:[1,'400 × 400'],background:[1,'1600 × 520'],campaigns:[10,'580 × 350'],partners:[5,'500 × 500'],reviews:[10,'580 × 350'],photos:[10,'300 × 250']};
 const policies = {
   terms:['Termos e Condições','O fluxo da página original prevê a escolha do ponto de divulgação, a revisão das condições e a confirmação da reserva com a rede após o pagamento e o envio do comprovante.'],
   privacy:['Política de Privacidade','A página original apresenta informações sobre a coleta e o uso de dados pessoais durante a locação do espaço publicitário.'],
@@ -2410,7 +2448,9 @@ function renderPublic() {
   const logo = settings.logo[0] || (isAlphaSignage ? inlineImages['eds-brand.png'] : '');
   $('#publicBrandMark').innerHTML = logo ? imageTag(logo,'') : icon('screen');
   $('#salesTagline').textContent = settings.title || 'Anuncie em nosso estabelecimento';
-  $('.sales-intro').style.backgroundImage = 'linear-gradient(90deg,#0d2441fa,#112d4ce0 43%,#142e4c70),url(' + media('mall') + ')';
+  const background = settings.background?.[0] || media('mall');
+  $('#apresentacao').style.backgroundImage =
+    'linear-gradient(90deg,#0d2441fa,#112d4ce0 43%,#142e4c70),url(' + JSON.stringify(background) + ')';
   $('#public').style.setProperty('--sales-hero-title',settings.titleColor);
   $('#public').style.setProperty('--blue',settings.primary);
   $('#public').style.setProperty('--sales-accent',settings.secondary);
@@ -2540,6 +2580,8 @@ function renderSettings() {
       '<div class="fields">' + field('Razão social','legal',s.legal) + field('Nome fantasia','company',s.company) +
       field('E-mail','email',s.email,'type="email"') + field('Telefone para WhatsApp','phone',s.phone,'type="tel"') + '</div>') +
     panel('Identidade visual','<div class="fields settings-brand">' + field('Título da página','title',s.title) + fileField('Logo da empresa','logo','logo') + '</div>' + thumbs(s.logo,'logo') +
+      '<div class="fields settings-brand">' + fileField('Imagem de fundo da vitrine','background','background') + '</div>' +
+      thumbs(s.background ?? [],'background') +
       '<div class="fields settings-colors">' + field('Cor primária','primary',s.primary,'type="color"') + field('Cor secundária','secondary',s.secondary,'type="color"') +
       field('Cor dos títulos','titleColor',s.titleColor,'type="color"') + field('Cor dos textos','textColor',s.textColor,'type="color"') + '</div>') +
     paymentSettingsPanel() +
@@ -2957,6 +2999,7 @@ async function saveSettings(form) {
   ['legal','company','email','phone','title','primary','secondary','titleColor','textColor'].forEach(key => { next[key] = d.get(key).trim(); });
   next.isPublic = d.has('isPublic');
   next.logo = await updatedImages(form,'logo',next.logo);
+  next.background = await updatedImages(form,'background',next.background ?? []);
   for (const [key,label] of sections) {
     next[key] = {enabled:d.has(key + 'Enabled'),title:d.get(key + 'Title').trim() || label,photos:await updatedImages(form,key + 'Files',next[key].photos,key)};
   }
