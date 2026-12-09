@@ -550,8 +550,7 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 .sales-brand { min-width:0; display:flex; align-items:center; gap:8px; color:#fff; font-size:1.05rem; font-weight:750; overflow-wrap:anywhere; }
 .sales-brand-logo { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:6px; background:#ffffff1f; }
 .sales-brand-logo img { display:block; width:100%; height:100%; object-fit:contain; }
-.sales-brand-default .sales-brand-logo { width:clamp(132px,14vw,188px); height:44px; background:none; }
-.sales-brand-default .sales-brand-logo img { object-position:left center; }
+.sales-brand-placeholder { display:inline-flex; align-items:center; min-height:36px; padding:5px 12px; border:1px dashed #b2c6e4; border-radius:6px; font-size:.85rem; white-space:nowrap; }
 .sales-nav { gap:3px; justify-content:center; }
 .sales-nav a { display:grid; align-content:center; justify-items:center; gap:2px; padding:3px 11px; min-height:45px; border-radius:5px; color:#fff; font-size:.84rem; line-height:1.22; font-weight:670; text-align:center; white-space:nowrap; }
 .sales-nav a:hover, .sales-nav a[aria-current] { background:#ffffff21; }
@@ -566,11 +565,14 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 #public .sales-toolbar select, #public .sales-toolbar input, #public .sales-toolbar .btn { min-height:33px; font-size:.83rem; }
 #public .sales-toolbar select { min-width:0; padding-inline-start:8px; }
 #public .sales-toolbar label { gap:2px; font-size:.76rem; }
-.sales-search { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; border:1px solid #cbd6e4; border-radius:18px; min-width:0; background:#fff; padding-inline-end:2px; }
-#public .sales-search input { min-width:0; border:0; border-radius:18px; background:transparent; padding-inline:10px 4px; }
-.sales-search button { display:grid; place-items:center; width:29px; height:29px; border-radius:50%; border:0; background:#23395e; color:#fff; cursor:pointer; padding:0; }
-.sales-search button:hover { background:#315283; }
-.sales-search button .icon { width:16px; height:16px; }
+.sales-search { display:grid; grid-template-columns:minmax(0,1fr) 36px; min-width:0; border:1px solid #cbd6e4; border-radius:7px; background:#fff; }
+.sales-search:focus-within { border-color:var(--blue); box-shadow:0 0 0 1px var(--blue); }
+#public .sales-search input { min-width:0; border:0; border-radius:6px 0 0 6px; background:transparent; padding-inline:10px 6px; }
+#public .sales-search input:focus-visible { outline:none; }
+.sales-search button { display:grid; place-items:center; min-width:0; padding:0; border:0; border-radius:0 6px 6px 0; background:#eef3fa; box-shadow:inset 1px 0 #cbd6e4; color:#23395e; }
+.sales-search button:hover { background:#e1ebf8; }
+.sales-search button:focus-visible { outline:2px solid var(--blue); outline-offset:-3px; }
+.sales-search button .icon { display:block; width:16px; height:16px; }
 .sales-filter-actions { display:flex; gap:4px; }
 #public .sales-toolbar .sales-clear-filter { padding-inline:7px; }
 .sales-catalog-heading p { margin:2px 0 0; color:#435879; font-size:.82rem; line-height:1.35; }
@@ -622,7 +624,7 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 @media(max-width:535px) {
   .sales-wide-label { display:none; }
   .sales-short-label { display:inline; }
-  .sales-brand-default .sales-brand-logo { width:clamp(102px,32vw,134px); height:39px; }
+  .sales-brand-placeholder { min-height:30px; padding-inline:7px; font-size:.78rem; }
   .sales-brand-logo { width:27px; height:27px; }
   .sales-brand-logo .icon { width:17px; height:17px; }
   .sales-brand { gap:4px; font-size:.78rem; }
@@ -1422,8 +1424,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
 <header class="publicheader sales-header">
   <div class="shell sales-header-inner">
     <div class="sales-identity">
-      <a href="#vitrine" class="sales-brand" id="publicBrand" aria-label="AlphaSignage">
-        <span class="sales-brand-logo" id="publicBrandMark"></span><span id="brandName">AlphaSignage</span>
+      <a href="#vitrine" class="sales-brand" id="publicBrand" aria-label="Sua logo Aqui · Vitrine">
+        <span class="sales-brand-placeholder" id="publicBrandPlaceholder">Sua logo Aqui</span>
+        <span class="sales-brand-logo" id="publicBrandMark" hidden></span><span id="brandName" hidden></span>
       </a>
     </div>
     <nav class="sales-nav" aria-label="Navegação da vitrine">
@@ -1471,7 +1474,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </section>
 <section class="shell section inventory" id="locais" aria-labelledby="inventoryTitle">
   <form id="filters" class="filters sales-toolbar" aria-label="Filtros de locais">
-    <div class="sales-search-field"><label for="salesQuery">Busca</label><div class="sales-search"><input id="salesQuery" name="query" type="search" placeholder="Local, cidade ou bairro"><button type="submit" aria-label="Buscar locais" title="Buscar locais"><span data-icon="search"></span></button></div></div>
+    <div class="sales-search-field"><label for="salesQuery">Busca</label><div class="sales-search"><input id="salesQuery" name="query" type="search" placeholder="Local, cidade ou bairro"><button type="submit" aria-label="Buscar locais" title="Buscar locais" data-icon="search"></button></div></div>
     <label>Categoria<select name="category"></select></label>
     <label>Estado<select name="state"></select></label>
     <label>Classe social<select name="className"></select></label>
@@ -2450,14 +2453,16 @@ function renderSalesPartners() {
 function renderPublic() {
   const settings = state.settings;
   const company = settings.company || initial.settings.company;
-  const isAlphaSignage = !settings.logo[0] && company === initial.settings.company;
+  const logo = settings.logo[0];
+  const showLogoPlaceholder = !logo && company === initial.settings.company;
   const brand = $('#publicBrand');
-  brand.setAttribute('aria-label',company);
-  brand.classList.toggle('sales-brand-default',isAlphaSignage);
+  const brandMark = $('#publicBrandMark');
+  brand.setAttribute('aria-label',showLogoPlaceholder ? 'Sua logo Aqui · Vitrine' : company);
+  $('#publicBrandPlaceholder').hidden = !showLogoPlaceholder;
   $('#brandName').textContent = company;
-  $('#brandName').hidden = isAlphaSignage;
-  const logo = settings.logo[0] || (isAlphaSignage ? inlineImages['eds-brand.png'] : '');
-  $('#publicBrandMark').innerHTML = logo ? imageTag(logo,'') : icon('screen');
+  $('#brandName').hidden = showLogoPlaceholder;
+  brandMark.hidden = showLogoPlaceholder;
+  brandMark.innerHTML = logo ? imageTag(logo,'') : icon('screen');
   $('#salesTagline').textContent = settings.title || 'Anuncie em nosso estabelecimento';
   const background = settings.background?.[0] || media('mall');
   $('#apresentacao').style.backgroundImage =
