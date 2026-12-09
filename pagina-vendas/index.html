@@ -98,11 +98,14 @@
 .eds-content:has(.eds-list-header) { padding-top:9px; }
 .eds-list-header > .btn { min-height:32px; flex:none; padding:4px 9px; font-size:.78rem; gap:4px; white-space:nowrap; }
 .eds-list-header .icon { width:15px; height:15px; }
-.eds-list-header .eds-add-point { border-radius:20px; border-color:#d61252; background:#d61252; color:white; }
-.eds-list-header .eds-add-point:hover { border-color:#b70e45; background:#b70e45; }
-.eds-list-header .eds-tool-icon { border-radius:6px; width:32px; padding:0; color:#252525; border-color:#e3e5e8; background:#f4f5f6; }
-.eds-list-header .eds-tool-icon:hover { color:#252525; border-color:#cdd2d8; background:#e9ecef; }
-.eds-list-header .eds-tool-icon .icon { width:17px; height:17px; }
+.eds-list-header .eds-tool { border-radius:6px; width:32px; padding:0; color:#252525; border-color:#e3e5e8; background:#f4f5f6; }
+.eds-list-header .eds-tool:hover { color:#252525; border-color:#cdd2d8; background:#e9ecef; }
+.eds-list-header .eds-tool .icon { width:17px; height:17px; }
+.eds-tool-label { display:none; }
+@media(min-width:1120px) {
+  .eds-list-header .eds-tool { width:auto; padding-inline:9px; }
+  .eds-tool-label { display:inline; }
+}
 .eds-public-status { display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:20px; margin-left:auto; background:#e9eef5; color:#455a75; font-size:.75rem; font-weight:720; white-space:nowrap; }
 .eds-public-status i { width:6px; height:6px; flex:none; border-radius:50%; background:currentColor; }
 .eds-public-status.is-active { background:#e3f4eb; color:#176243; }
@@ -207,21 +210,28 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 .point-card-actions > .btn { flex:1 0 auto; }
 .point-detail-actions { justify-content:flex-end; }
 .point-detail .detail-foot { flex-wrap:wrap; }
-.complete-plan-summary { margin-top:8px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-.complete-plan-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:8px 10px; background:#eef4fc; }
-.complete-plan-head h3 { display:flex; align-items:center; gap:7px; margin:0; font-size:1rem; }
-.complete-plan-head h3 small { background:#dce9f9; border-radius:12px; padding:1px 7px; color:#1c4a7c; font-size:.75rem; }
-.complete-plan-list { margin:0; padding:0; list-style:none; }
-.complete-plan-list li { display:grid; grid-template-columns:52px minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 10px; }
-.complete-plan-list li + li { border-top:1px solid var(--line); }
-.complete-plan-photo { display:grid; place-items:center; width:52px; height:37px; border-radius:5px; object-fit:cover; background:#e7f0fb; color:#285a8a; }
-.complete-plan-list small { display:block; color:var(--muted); line-height:1.3; }
-.complete-plan-rate { white-space:nowrap; text-align:right; font-size:.84rem; font-weight:700; }
+.screen-plan-summary { margin-top:8px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.screen-plan-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; padding:8px 10px; background:#eef4fc; }
+.screen-plan-head h3 { display:flex; align-items:center; gap:7px; margin:0; font-size:1rem; }
+.screen-plan-head h3 small { background:#dce9f9; border-radius:12px; padding:1px 7px; color:#1c4a7c; font-size:.75rem; }
+.screen-plan-list { margin:0; padding:0; list-style:none; }
+.screen-plan-row { display:grid; grid-template-columns:52px minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 10px; }
+.screen-plan-choice { grid-template-columns:20px 52px minmax(0,1fr) auto; cursor:pointer; font-weight:inherit; }
+.screen-plan-choice:has(input:checked) { background:#f4f8fe; }
+.screen-plan-choice:focus-within { outline:2px solid var(--blue); outline-offset:-2px; }
+.screen-plan-choice input[type=checkbox] { width:18px; height:18px; min-height:0; margin:0; padding:0; accent-color:var(--blue); }
+.screen-plan-list li + li { border-top:1px solid var(--line); }
+.screen-plan-photo { display:grid; place-items:center; width:52px; height:37px; border-radius:5px; object-fit:cover; background:#e7f0fb; color:#285a8a; }
+.screen-plan-description { min-width:0; overflow-wrap:anywhere; }
+.screen-plan-list small { display:block; color:var(--muted); line-height:1.3; }
+.screen-plan-rate { white-space:nowrap; text-align:right; font-size:.84rem; font-weight:700; }
 @media(max-width:420px) {
-  .complete-plan-list li { grid-template-columns:42px minmax(0,1fr); gap:4px 7px; }
-  .complete-plan-photo { grid-row:span 2; width:42px; height:36px; }
-  .complete-plan-rate { grid-column:2; text-align:left; }
-  .complete-plan-rate small { display:inline; }
+  .screen-plan-row { grid-template-columns:42px minmax(0,1fr); gap:4px 7px; }
+  .screen-plan-choice { grid-template-columns:20px 42px minmax(0,1fr); }
+  .screen-plan-choice input, .screen-plan-photo { grid-row:span 2; }
+  .screen-plan-photo { width:42px; height:36px; }
+  .screen-plan-rate { grid-column:-2/-1; text-align:left; }
+  .screen-plan-rate small { display:inline; }
 }
 .checkout-methods h3 { margin:0; font-size:1rem; }
 .checkout-methods .actions { display:flex; flex-wrap:wrap; gap:7px; }
@@ -352,8 +362,7 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 }
 @media(max-width: 339px) {
   .eds-list-header { gap:4px; }
-  .eds-list-header > .eds-add-point { padding-inline:6px; font-size:.72rem; }
-  .eds-list-header > .eds-tool-icon { width:29px; }
+  .eds-list-header > .eds-tool { width:29px; }
   .eds-list-header .eds-public-status { padding-inline:5px; font-size:.68rem; }
   .eds-logo { width: 116px; flex-basis: 116px; }
   .eds-topend { gap: 3px; }
@@ -1855,6 +1864,7 @@ try {
   }
 } catch { /* A prévia também funciona sem persistência. */ }
 let draftOrder = null;
+let screenSelection;
 let pointSearch = '';
 let filter = {};
 let slide = {};
@@ -2037,49 +2047,75 @@ const sharedPointLocations = new Map([
   ...extraPointAreas.map(([id,baseId]) => ['local-' + id,'local-' + baseId])
 ]);
 
-function completePlan(point) {
+function screenGroup(point) {
   const locationId = sharedPointLocations.get(point.locationId) ?? point.locationId;
   const place = locationById(locationId);
   if (!place) return null;
   const points = state.points.filter(item =>
     (sharedPointLocations.get(item.locationId) ?? item.locationId) === locationId
   ).map(pointDetails);
-  if (points.length < 2) return null;
-  const firstPeriod = points[0].period;
+  return points.length > 1 ? {name:place.name,points} : null;
+}
+
+function screenPlan({group,ids}) {
+  const points = group.points.filter(point => ids.has(point.id));
+  const firstPeriod = points[0]?.period;
   const uniformPrice = periodLabel[firstPeriod] && points.every(item =>
     item.period === firstPeriod && String(item.price ?? '').trim() !== '' &&
     Number.isFinite(Number(item.price)) && Number(item.price) >= 0
   );
   const price = points.reduce((cents,item) => cents + Math.round(Number(item.price) * 100),0) / 100;
-  return {name:place.name + ' - Completa',points,period:uniformPrice ? firstPeriod : '',price};
+  return {name:group.name,points,period:uniformPrice ? firstPeriod : '',price};
 }
 
-function planPrice(plan) {
-  return plan.period
-    ? '<span class="price"><strong>' + priceText(plan) + '</strong> <small>/ ' + esc(periodLabel[plan.period]) + '</small></span>'
-    : '<strong>Valor a combinar</strong>';
+function selectedScreenPlan(point) {
+  if (!screenSelection || screenSelection.pointId !== point?.id || !screenSelection.ids.size) return null;
+  return screenPlan(screenSelection);
 }
 
-function completePlanSummary(plan) {
-  return '<section class="complete-plan-summary" aria-label="Pontos incluídos">' +
-    '<div class="complete-plan-head"><h3>Pontos incluídos <small>' + plan.points.length + '</small></h3>' +
-    planPrice(plan) + '</div><ul class="complete-plan-list">' + plan.points.map(point => {
+function screenPlanTotals(plan) {
+  const price = !plan.points.length ? '<strong>' + priceText(plan) + '</strong>' :
+    plan.period
+      ? '<span class="price"><strong>' + priceText(plan) + '</strong> <small>/ ' + esc(periodLabel[plan.period]) + '</small></span>'
+      : '<strong>Valor a combinar</strong>';
+  return '<h3>Telas selecionadas <small>' + plan.points.length + '</small></h3>' + price;
+}
+
+function screenPlanSummary(plan,selection) {
+  const points = selection?.group.points ?? plan.points;
+  return '<section class="screen-plan-summary" aria-label="Telas do plano">' +
+    '<div class="screen-plan-head"' + (selection ? ' role="status"' : '') + '>' + screenPlanTotals(plan) +
+    '</div><ul class="screen-plan-list">' + points.map(point => {
       const duration = mediaDurationText(point);
       const details = [point.format,duration && mediaDurationLabel(mediaFormatFromLocation(point)) + ': ' + duration].filter(Boolean).join(' · ');
-      return '<li>' + (point.photos[0] ? imageTag(point.photos[0],'','complete-plan-photo') : '<span class="complete-plan-photo" aria-hidden="true">' + icon('screen') + '</span>') +
-        '<div><strong>' + esc(point.name) + '</strong>' + (details ? '<small>' + esc(details) + '</small>' : '') + '</div>' +
-        '<span class="complete-plan-rate">' + priceText(point) + ' <small>/ ' + esc(periodLabel[point.period] || point.period) + '</small></span></li>';
+      const checkbox = selection ? '<input type="checkbox" name="planScreen" value="' + esc(point.id) +
+        '" aria-label="' + esc(point.name) + '"' + (selection.ids.has(point.id) ? ' checked' : '') + '>' : '';
+      const photo = point.photos[0] ? imageTag(point.photos[0],'','screen-plan-photo') :
+        '<span class="screen-plan-photo" aria-hidden="true">' + icon('screen') + '</span>';
+      const row = checkbox + photo + '<span class="screen-plan-description"><strong>' + esc(point.name) + '</strong>' +
+        (details ? '<small>' + esc(details) + '</small>' : '') + '</span>' +
+        '<span class="screen-plan-rate">' + priceText(point) + ' <small>/ ' + esc(periodLabel[point.period] || point.period) + '</small></span>';
+      return '<li>' + (selection ? '<label class="screen-plan-row screen-plan-choice">' + row + '</label>' :
+        '<div class="screen-plan-row">' + row + '</div>') + '</li>';
     }).join('') + '</ul></section>';
 }
 
-function showCompletePlan(point) {
-  const plan = completePlan(point);
-  if (!plan) return;
-  openModal(plan.name,completePlanSummary(plan) + '<div class="form-actions">' +
+function showScreenPicker(point,resume=false) {
+  if (!resume || screenSelection?.pointId !== point.id) {
+    const group = screenGroup(point);
+    if (!group) return;
+    screenSelection = {pointId:point.id,group,ids:new Set(group.points.map(item => item.id))};
+  }
+  const plan = screenPlan(screenSelection);
+  openModal('Escolher telas · ' + plan.name,screenPlanSummary(plan,screenSelection) + '<div class="form-actions">' +
     btn('Voltar ao ponto','point',{id:point.id}) +
     (currentMode() === 'public'
-      ? btn('Anunciar no plano completo','checkout-plan',{style:'primary',id:point.id,symbol:'ticket'})
+      ? btn('Continuar com a seleção','checkout-plan',{style:'primary',id:point.id,symbol:'ticket',disabled:!plan.points.length})
       : btn('Fechar','close')) + '</div>');
+}
+
+function screenPickerButton(point) {
+  return screenGroup(point) ? btn('Escolher telas','choose-screens',{id:point.id}) : '';
 }
 
 function renderCards() {
@@ -2104,7 +2140,7 @@ function renderCards() {
     (point.screen ? '<span>' + icon('screen') + ' ' + esc([point.screen,point.size].filter(Boolean).join(' ')) + '</span>' : '') + '</div>' +
     '<div class="card-foot"><span class="price"><strong>' + priceText(point) + '</strong> <small>/ ' + esc(periodLabel[point.period] || point.period) + '</small></span>' +
     '<div class="point-card-actions">' + btn('Ver detalhes','point',{id:point.id,symbol:'eye'}) +
-    (completePlan(point) ? btn('Plano completo','complete-plan',{id:point.id}) : '') + '</div></div></div></article>'
+    screenPickerButton(point) + '</div></div></div></article>'
   ).join('') : '<div class="empty"><h3>' + (state.points.length ? 'Nenhum ponto encontrado' : 'Nenhum ponto disponível') + '</h3><p>' + (state.points.length ? 'Altere os filtros ou pesquise por outro local.' : 'Os espaços aparecerão aqui assim que forem cadastrados.') + '</p>' + (state.points.length ? btn('Limpar filtros','clear') : '') + '</div>';
 }
 
@@ -2457,14 +2493,12 @@ function renderList() {
   const isPublic = state.settings.isPublic;
   const status = isPublic ? 'Página pública ativa' : 'Página pública desativada';
   const shortStatus = isPublic ? 'Página ativa' : 'Página desativada';
-  const add = '<a class="btn primary eds-add-point" href="#novo-ponto">' + icon('plus') + ' <span class="eds-desktop-label">Cadastrar ponto</span><span class="eds-mobile-label">Novo ponto</span></a>';
 
   $('#adminMain').innerHTML = `
     <div class="eds-breadcrumb"><strong>Página de Vendas</strong></div>
     <header class="eds-list-header" aria-label="Ações de Pontos de Divulgação">
-      ${add}
-      <a class="btn outline eds-tool-icon" href="#configuracoes" aria-label="Configurações da página" title="Configurações da página">${icon('settings-filled')}</a>
-      <button class="btn outline eds-tool-icon" type="button" data-action="public-link" aria-label="Link da página de vendas" title="Link da página de vendas">${icon('globe')}</button>
+      <a class="btn outline eds-tool" href="#configuracoes" aria-label="Configurações da página" title="Configurações da página">${icon('settings-filled')}<span class="eds-tool-label">Configurações da página</span></a>
+      <button class="btn outline eds-tool" type="button" data-action="public-link" aria-label="Link da página de vendas" title="Link da página de vendas">${icon('globe')}<span class="eds-tool-label">Link da página de vendas</span></button>
       ${count ? `<div class="eds-point-search"><label class="eds-sr-only" for="pointSearch">Buscar pontos</label><input id="pointSearch" type="search" placeholder="Buscar pontos..." autocomplete="off" value="${esc(pointSearch)}" aria-controls="edsPointResults"><button class="eds-search-clear" type="button" data-action="clear-point-search" aria-label="Limpar busca" title="Limpar busca" hidden>${icon('close')}</button><span class="eds-search-symbol" aria-hidden="true">${icon('search')}</span></div>` : ''}
       <span class="eds-public-status${isPublic ? ' is-active' : ''}" aria-label="${status}" title="${status}"><i aria-hidden="true"></i><span class="eds-desktop-label">${shortStatus}</span><span class="eds-mobile-label">${isPublic ? 'Ativa' : 'Desativada'}</span></span>
     </header>
@@ -2474,7 +2508,7 @@ function renderList() {
         <details class="eds-order-tip" id="edsOrderHint"${count > 1 ? '' : ' hidden'}><summary class="btn outline">${icon('order')} Ordem</summary><p class="eds-order-message">Arraste os cartões ou escolha a posição. Depois, selecione <strong>Salvar ordem</strong>.</p></details>
       </header>
       <p class="eds-sr-only" id="edsSearchStatus" role="status"></p>
-      <div id="edsPointResults">${count ? '' : `<div class="eds-empty"><span>${icon('pin')}</span><h3>Nenhum ponto cadastrado</h3><p>Escolha o primeiro local que você quer mostrar na página de vendas.</p>${add}</div>`}</div>
+      <div id="edsPointResults">${count ? '' : `<div class="eds-empty"><span>${icon('pin')}</span><h3>Nenhum ponto cadastrado</h3></div>`}</div>
       <footer class="eds-order-footer${draftOrder ? ' has-pending' : ''}">
         <span class="eds-order-status${draftOrder ? ' pending' : ''}" role="status">
           ${icon(draftOrder ? 'order' : 'check')}${draftOrder ? '<span class="eds-desktop-label">Alterações de ordem não salvas</span><span class="eds-mobile-label">Ordem não salva</span>' : 'Ordem salva'}
@@ -2794,18 +2828,18 @@ function showPoint(point) {
     '<div class="point-detail-groups"><div class="point-detail-column">' + screen + pointDetailMapMarkup(point,coordinates) +
     '</div><div class="point-detail-column">' + audience + locationCard + '</div></div>' +
     '<div class="detail-foot"><span class="price">' + (Number(point.previous) > Number(point.price) ? '<del>' + brl.format(Number(point.previous)) + '</del> ' : '') + '<strong>' + priceText(point) + '</strong> <small>/ ' + esc(periodLabel[point.period] || point.period) + '</small></span>' +
-    '<div class="point-detail-actions">' + (completePlan(point) ? btn('Plano completo','complete-plan',{id:point.id}) : '') +
+    '<div class="point-detail-actions">' + screenPickerButton(point) +
     (currentMode() === 'public' ? btn('Anunciar','checkout',{style:'primary',id:point.id,symbol:'ticket'}) : btn('Fechar','close')) + '</div></div></div>');
   if (coordinates) void renderPointDetailMap(point,coordinates);
 }
 function checkout(point,pixSelected=false,asPlan=false) {
-  const plan = asPlan ? completePlan(point) : null;
+  const plan = asPlan ? selectedScreenPlan(point) : null;
   if (asPlan && !plan) return;
   point = pointDetails(point);
   const suffix = asPlan ? '-plan' : '';
   const name = plan?.name || point.name;
   const duration = mediaDurationText(point);
-  const summary = plan ? completePlanSummary(plan) :
+  const summary = plan ? screenPlanSummary(plan) :
     '<div class="detail-foot"><div><h3>' + esc(point.name) + '</h3><p class="place">' + esc(locationText(point)) + '</p></div><span class="price"><strong>' +
     priceText(point) + '</strong> <small>/ ' + esc(periodLabel[point.period] || point.period) + '</small></span></div>' +
     (duration ? '<p class="field-hint">' + mediaDurationLabel(mediaFormatFromLocation(point)) + ': ' + esc(duration) + '.</p>' : '');
@@ -2820,13 +2854,14 @@ function checkout(point,pixSelected=false,asPlan=false) {
   const footer = showPix
     ? btn('Voltar às opções','checkout' + suffix,{id:point.id}) +
       btn('Simular envio pelo WhatsApp','contact' + suffix,{style:'primary',id:point.id,symbol:'chat'})
-    : btn('Voltar aos detalhes',plan ? 'complete-plan' : 'point',{id:point.id});
+    : plan ? btn('Voltar à seleção','edit-screen-selection',{id:point.id}) :
+      btn('Voltar aos detalhes','point',{id:point.id});
   openModal('Anunciar em ' + name,'<p class="notice"><strong>Pagamento simulado</strong><br>Use este exemplo para testar a experiência do anunciante.</p>' +
     summary + payment + '<div class="form-actions">' + footer + '</div>');
 }
 
 function contact(point,inquiry=false,asPlan=false) {
-  const plan = asPlan && point ? completePlan(point) : null;
+  const plan = asPlan ? selectedScreenPlan(point) : null;
   if (asPlan && !plan) return;
   if (point) point = pointDetails(point);
   const settings = state.settings;
@@ -2834,11 +2869,14 @@ function contact(point,inquiry=false,asPlan=false) {
   const instructions = (!plan && point?.message) || state.payment.instructions || 'Olá! Segue o comprovante do anúncio selecionado.';
   const message = target ? (inquiry ? 'Olá! Gostaria de combinar o pagamento do anúncio em ' + target + '.' : instructions)
     : 'Olá! Gostaria de informações sobre os espaços para anunciar.';
+  const screens = plan ? ' Telas selecionadas: ' + plan.points.map(item => item.name).join('; ') + '.' : '';
   const back = 'checkout' + (plan ? '-plan' : '') + (inquiry ? '' : '-pix');
   openModal('Fale com a rede','<p class="notice">Prévia do atendimento por WhatsApp.</p>' +
     '<p>' + esc(settings.company) + (settings.phone ? ' · ' + esc(settings.phone) : '') + '</p>' +
     (settings.email ? '<p>' + esc(settings.email) + '</p>' : '') +
-    '<div class="message-sample"><p>' + esc(message) + '</p>' + (target ? '<p><strong>' + (plan ? 'Plano selecionado' : 'Ponto selecionado') + '</strong><br>' + esc(target) + '</p>' : '') + '</div>' +
+    '<div class="message-sample"><p>' + esc(message + screens) + '</p>' +
+    (plan ? '' : target ? '<p><strong>Ponto selecionado</strong><br>' + esc(target) + '</p>' : '') + '</div>' +
+    (plan ? screenPlanSummary(plan) : '') +
     '<div class="form-actions">' + (point ? btn(inquiry ? 'Voltar às opções' : 'Voltar ao pagamento',back,{id:point.id}) : '') + btn('Fechar','close',{style:'primary'}) + '</div>');
 }
 
@@ -3022,7 +3060,8 @@ const actions = {
   checkout:(id) => {const point = pointById(id); if (point) checkout(point);},
   'checkout-pix':(id) => {const point = pointById(id); if (point) checkout(point,true);},
   'checkout-contact':(id) => {const point = pointById(id); if (point) contact(point,true);},
-  'complete-plan':(id) => {const point = pointById(id); if (point) showCompletePlan(point);},
+  'choose-screens':(id) => {const point = pointById(id); if (point) showScreenPicker(point);},
+  'edit-screen-selection':(id) => {const point = pointById(id); if (point) showScreenPicker(point,true);},
   'checkout-plan':(id) => {const point = pointById(id); if (point) checkout(point,false,true);},
   'checkout-plan-pix':(id) => {const point = pointById(id); if (point) checkout(point,true,true);},
   'checkout-plan-contact':(id) => {const point = pointById(id); if (point) contact(point,true,true);},
@@ -3239,8 +3278,19 @@ document.addEventListener('keydown',(event) => {
 window.addEventListener('blur',() => finishPointDrag(false));
 
 modal.addEventListener('click',(event) => { if (event.target === modal) closeModal(); });
+modal.addEventListener('change',(event) => {
+  const input = event.target;
+  if (input.name !== 'planScreen' || !screenSelection) return;
+  if (input.checked) screenSelection.ids.add(input.value);
+  else screenSelection.ids.delete(input.value);
+  const plan = screenPlan(screenSelection);
+  $('.screen-plan-head',modal).innerHTML = screenPlanTotals(plan);
+  const continueButton = $('[data-action="checkout-plan"]',modal);
+  if (continueButton) continueButton.disabled = !plan.points.length;
+});
 modal.addEventListener('close',() => {
   if (modal.open) return;
+  screenSelection = undefined;
   if (hoveredPointGallery && modal.contains(hoveredPointGallery)) stopPointPhotoPreview();
   removePointDetailMap();
 });
