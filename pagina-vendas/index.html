@@ -2781,7 +2781,7 @@ const returnStages = [
     ['tamMonitor','Tamanho das TVs ou monitores',[['26 a 42 polegadas',50],['46 a 60 polegadas',75],['Maior que 60 polegadas',200]]]
   ]},
   {title:'Operação, anúncios e circulação',questions:[
-    ['gerenciar','Quem vai gerenciar a rede?',[['O dono',200],['Um profissional',50]]],
+    ['gerenciar','Quem vai gerenciar a rede?',[['O dono',200],['Um profissional',50],['Não é relevante',null]]],
     ['nAnunci','Quantidade de anunciantes no mesmo local',[['1 a 4',200],['5 a 9',50],['10 ou mais',25]]],
     ['quantPontos','Em quantos pontos quer anunciar?',[['1 a 4',25],['5 a 9',75],['10 ou mais',200]]],
     ['fluxoPess','Fluxo de pessoas no local',[['Baixo',50],['Médio',150],['Alto',200]]],
@@ -2800,7 +2800,7 @@ function calculateReturn(values) {
   // O EDS arredonda cada média antes de somar o total. Os valores abaixo estão em centavos.
   const weighted=value=>value*({10:103,25:103,50:105,75:105,100:108,150:108,200:108}[value]??100);
   const average=(...amounts)=>Math.round(amounts.reduce((sum,amount)=>sum+amount,0)/amounts.length);
-  const local=average(...[values.porteLocal,values.horaFunc,values.filaEsp,values.outrasMid,values.progPass,values.gerenciar].map(weighted));
+  const local=average(...[values.porteLocal,values.horaFunc,values.filaEsp,values.outrasMid,values.progPass,values.gerenciar].filter(value=>value!==null).map(weighted));
   const equipment=average(...[values.tamMonitor,values.nAnunci,values.quantPontos].map(weighted));
   const screens=values.quantTvs;
   const screenFactor={50:130,150:150,200:200}[screens];
