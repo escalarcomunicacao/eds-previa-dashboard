@@ -112,7 +112,9 @@
 .return-help { color:var(--eds-muted); font-size:.825rem; line-height:1.4; }
 .return-period { min-width:0; border:0; padding:0; margin:17px 0 0; }
 .return-period legend { padding:0; margin-bottom:6px; }
-.return-period-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.return-period-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+.return-custom-period { max-width:220px; margin-top:9px; }
+@media(max-width:440px) { .return-period-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .return-period-choice {
   display:flex; align-items:center; justify-content:center; gap:5px; min-height:45px; padding:5px 4px;
   border:1px solid #c8d9ed; border-radius:8px; background:#fff; cursor:pointer; text-align:center;
@@ -2934,6 +2936,7 @@ function returnGuideAnswers(answers) {
 const returnHistoryKey = 'eds-sales-return-simulations-v1';
 const returnDate = new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
 const returnMoney = cents => brl.format(cents / 100);
+const returnDuration = days => days === 1 ? '1 dia' : days + ' dias';
 
 function returnSimulation(days,manual,cost,ads,margin,guide) {
   const monthlyCostPerAd = cost !== null && ads > 0 ? cost / ads : null;
@@ -2955,10 +2958,10 @@ function returnMethod(simulation) {
   const {days,price,minimum,manual,cost,ads,margin,referencePrice,guide} = simulation;
   if (!days) return ['Escolha o período da campanha para calcular a estimativa.'];
   const lines = [];
-  if (manual) lines.push('O preço informado por você foi ajustado de 30 para ' + days + ' dias.');
-if (guide) {
+  if (manual) lines.push('O preço informado por você foi ajustado de 30 dias para ' + returnDuration(days) + '.');
+  if (guide) {
     lines.push('As respostas sobre local, telas e público indicam ' + returnMoney(guide.total) +
-      ' em 30 dias. Para ' + days + ' dias, a referência é ' + returnMoney(referencePrice) + ' por anúncio.');
+      ' em 30 dias. Para ' + returnDuration(days) + ', a referência é ' + returnMoney(referencePrice) + ' por anúncio.');
   }
   if (simulation.costPerAd !== null) {
     lines.push('O custo por anúncio vem de ' + returnMoney(cost) + ' por mês ÷ ' + ads +
@@ -2989,8 +2992,8 @@ function returnLiveResult(simulation,showCostHint = true) {
       '</dd></div><div><dt>Sobra estimada por anúncio</dt><dd' + (remainder < 0 ? ' data-negative' : '') + '>' + returnMoney(remainder) + '</dd></div></dl>';
   const label = manual ? 'Preço simulado' : simulation.minimum === price && !simulation.margin && !(simulation.referencePrice >= price) ? 'Preço para cobrir os custos' : 'Preço sugerido';
   return '<div class="return-estimate"><span class="return-estimate-label">' + label +
-    '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>Por anúncio durante ' + days +
-    ' dias de veiculação</p></div><div class="return-result-meta">' + costs + '</div>';
+    '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>Por anúncio durante ' + returnDuration(days) +
+    ' de veiculação</p></div><div class="return-result-meta">' + costs + '</div>';
 }
 
 function returnMethodMarkup(lines) {
@@ -3017,7 +3020,7 @@ function returnHistoryMarkup(history) {
   if (!history.length) return '<p class="return-help">As simulações salvas neste navegador aparecem aqui.</p>';
   return '<ul class="return-history-list">' + history.map(item =>
     '<li><div><strong>' + esc(item.name) + '</strong><small class="return-help">' + returnDate.format(item.created) +
-    ' · ' + item.simulation.days + ' dias · ' + returnMoney(item.simulation.price) + '</small></div>' +
+    ' · ' + returnDuration(item.simulation.days) + ' · ' + returnMoney(item.simulation.price) + '</small></div>' +
     '<button type="button" class="btn outline" data-return-saved="' + esc(item.id) + '" aria-label="Abrir simulação de ' +
     esc(item.name) + '">Abrir</button></li>'
   ).join('') + '</ul>';
@@ -3061,7 +3064,10 @@ function renderReturnCalculator() {
     '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-options">' +
     [7,15,30].map(days => '<label class="return-period-choice"><input type="radio" name="days" value="' + days +
       '" required><span>' + days + ' dias</span></label>').join('') +
-    '</div><small class="return-help">Duração da campanha para um anúncio.</small></fieldset></div></section>' +
+    '<label class="return-period-choice"><input type="radio" name="days" value="custom" required><span>Outro</span></label></div>' +
+    '<label class="return-field return-custom-period" id="returnCustomPeriod" hidden>Quantidade de dias' +
+    '<input name="customDays" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex. 45" disabled></label>' +
+    '<small class="return-help">Duração da campanha para um anúncio.</small></fieldset></div></section>' +
     '<section class="panel return-guide" aria-labelledby="returnGuideHeading"><div class="return-box-heading">' +
     '<span class="return-box-icon">' + icon('chart') + '</span><div><h2 id="returnGuideHeading">Perguntas sobre o local</h2>' +
     '<p class="return-help">Se o ponto ainda não existe, escolha as opções que mais se aproximam do que você planeja.</p></div></div>' +
@@ -3176,8 +3182,10 @@ function renderReturnCalculator() {
       focusUnansweredQuestion(returnStages[guideStep]);
       return;
     }
-    if (!fields.days.value) {
-      $('[name="days"]',form).focus();
+    if (!selectedReturnDays()) {
+      const periodInput = fields.days.value === 'custom' ? fields.customDays : $('[name="days"]',form);
+      periodInput.focus();
+      periodInput.reportValidity();
       return;
     }
     $('#returnEstimateHeading',main).focus();
@@ -3187,8 +3195,11 @@ function renderReturnCalculator() {
     status.textContent = message;
     status.hidden = !message;
   }
+  function selectedReturnDays() {
+    return fields.days.value === 'custom' ? (returnNumber(fields.customDays) ?? 0) : Number(fields.days.value);
+  }
   function updateEstimate() {
-    const days = Number(fields.days.value);
+    const days = selectedReturnDays();
     const manual = returnNumber(fields.manual,100);
     const cost = returnNumber(fields.cost,100);
     const ads = returnNumber(fields.ads);
@@ -3223,6 +3234,12 @@ function renderReturnCalculator() {
       fields.siteName.setCustomValidity('');
       setStatus('');
       return;
+    }
+    if (event.target.name === 'days') {
+      const custom = fields.days.value === 'custom';
+      $('#returnCustomPeriod',main).hidden = !custom;
+      fields.customDays.disabled = !custom;
+      fields.customDays.required = custom;
     }
     const key = event.target.dataset.returnQuestion;
     if (key) {
