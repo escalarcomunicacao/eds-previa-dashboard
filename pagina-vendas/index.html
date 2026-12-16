@@ -112,9 +112,20 @@
 .return-help { color:var(--eds-muted); font-size:.825rem; line-height:1.4; }
 .return-period { min-width:0; border:0; padding:0; margin:17px 0 0; }
 .return-period legend { padding:0; margin-bottom:6px; }
-.return-period-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
-.return-custom-period { max-width:220px; margin-top:9px; }
-@media(max-width:440px) { .return-period-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.return-period-content { container-type:inline-size; }
+.return-period-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.return-period-entry { display:flex; gap:4px; min-width:0; }
+.return-period-entry .return-period-choice { flex:1; min-width:0; }
+.return-custom-period { display:block; position:relative; flex:0 1 78px; min-width:0; }
+.return-custom-period input { width:100%; min-width:0; min-height:45px; padding:4px 27px 4px 6px; appearance:textfield; }
+.return-custom-period input::-webkit-inner-spin-button { appearance:none; margin:0; }
+.return-custom-period span { position:absolute; right:6px; top:50%; transform:translateY(-50%); color:var(--eds-muted); font-size:.72rem; pointer-events:none; }
+@container (min-width:385px) {
+  .return-period-options { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .return-period-options:has(.return-custom-period:not([hidden])) {
+    grid-template-columns:repeat(3,minmax(0,1fr)) minmax(138px,1.7fr);
+  }
+}
 .return-period-choice {
   display:flex; align-items:center; justify-content:center; gap:5px; min-height:45px; padding:5px 4px;
   border:1px solid #c8d9ed; border-radius:8px; background:#fff; cursor:pointer; text-align:center;
@@ -3061,12 +3072,13 @@ function renderReturnCalculator() {
     '<span class="return-box-icon">' + icon('screen') + '</span><h2 id="returnContextHeading">Local e período</h2></div>' +
     '<div class="return-setup-fields"><div><label class="return-field">Nome do local<input name="siteName" type="text" maxlength="100" placeholder="Ex. Academia Estação Fit" aria-describedby="returnNameHelp"></label>' +
     '<p class="return-help" id="returnNameHelp">Identifica a simulação salva e o PDF.</p></div>' +
-    '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-options">' +
+    '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-content"><div class="return-period-options">' +
     [7,15,30].map(days => '<label class="return-period-choice"><input type="radio" name="days" value="' + days +
       '" required><span>' + days + ' dias</span></label>').join('') +
-    '<label class="return-period-choice"><input type="radio" name="days" value="custom" required><span>Outro</span></label></div>' +
-    '<label class="return-field return-custom-period" id="returnCustomPeriod" hidden>Quantidade de dias' +
-    '<input name="customDays" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex. 45" disabled></label>' +
+    '<div class="return-period-entry"><label class="return-period-choice"><input type="radio" name="days" value="custom" required><span>Outro</span></label>' +
+    '<label class="return-custom-period" id="returnCustomPeriod" hidden>' +
+    '<input name="customDays" type="number" min="1" step="1" inputmode="numeric" aria-label="Quantidade de dias" disabled>' +
+    '<span aria-hidden="true">dias</span></label></div></div></div>' +
     '<small class="return-help">Duração da campanha para um anúncio.</small></fieldset></div></section>' +
     '<section class="panel return-guide" aria-labelledby="returnGuideHeading"><div class="return-box-heading">' +
     '<span class="return-box-icon">' + icon('chart') + '</span><div><h2 id="returnGuideHeading">Perguntas sobre o local</h2>' +
