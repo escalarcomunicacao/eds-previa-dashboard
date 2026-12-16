@@ -91,58 +91,121 @@
 .eds-content .admin-heading p { margin-top: 4px; color: var(--eds-muted); font-size: .9rem; }
 .eds-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .eds-page-actions { justify-content: flex-end; }
-.return-calculator .admin-heading { margin-bottom:10px; }
-.return-calculator .btn { min-height:35px; padding:6px 10px; font-size:.82rem; }
-.return-calculator-note { display:flex; align-items:flex-start; gap:7px; margin:0 0 10px; }
-.return-calculator-note .icon { flex:none; }
-.return-questionnaire { padding:clamp(12px,1.4vw,18px); }
-.return-step { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
-.return-step p { font-size:.82rem; }
-.return-step h2 { margin-top:2px; font-size:1.16rem; line-height:1.25; }
-.return-progress { flex:none; width:clamp(74px,20%,180px); height:7px; border:0; border-radius:8px; overflow:hidden; accent-color:var(--eds-blue); }
-.return-progress::-webkit-progress-bar { background:#dce7f6; }
-.return-questions { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
-.return-question { min-width:0; padding:10px 12px; border:1px solid var(--eds-border); border-radius:8px; background:#f6f9fd; }
-.return-question fieldset { border:0; margin:0; padding:0; min-width:0; }
-.return-question legend { margin-bottom:8px; padding:0; font-size:.92rem; font-weight:730; line-height:1.35; }
-.return-choices { display:flex; flex-wrap:wrap; gap:6px; }
-.return-choice {
-  display:flex; align-items:center; gap:6px; min-height:35px; padding:5px 9px; border:1px solid #c6d7ec;
-  border-radius:7px; background:#fff; font-size:.85rem; font-weight:600; line-height:1.3; cursor:pointer;
+.return-calculator { max-width:1160px; margin-inline:auto; }
+.return-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin:4px 0 22px; }
+.return-header h1 { font-size:clamp(1.7rem,3.4vw,2.5rem); line-height:1.12; letter-spacing:-.04em; }
+.return-header p { max-width:59ch; margin-top:7px; color:var(--eds-muted); line-height:1.5; }
+.return-header .btn { flex:none; min-height:40px; }
+.return-layout { display:grid; align-items:start; gap:18px; min-width:0; }
+.return-controls { display:grid; gap:12px; min-width:0; }
+.return-box { padding:clamp(15px,2.3vw,24px); }
+.return-box-heading { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.return-box-heading h2,.return-output h2 { color:var(--eds-ink); font-size:1.12rem; line-height:1.3; letter-spacing:-.015em; }
+.return-box-icon {
+  display:grid; flex:none; place-items:center; width:36px; height:36px; border-radius:9px;
+  color:var(--eds-blue); background:#eaf3ff;
 }
-.return-choice input[type=radio] { flex:none; width:15px; height:15px; min-height:0; margin:0; padding:0; accent-color:var(--eds-blue); }
-.return-choice:hover { border-color:#7ea9db; }
-.return-choice:has(:checked) { border-color:#77a9ed; background:#eaf3ff; color:#164b83; }
-.return-questionnaire .form-actions { margin-top:12px; padding-top:11px; border-top:1px solid var(--eds-border); }
-.return-result-grid,.return-result-parts { display:grid; gap:12px; }
-.return-result-parts { margin:0; }
-.return-result-parts .panel { margin:0; }
-.return-total { display:grid; align-content:start; gap:7px; padding:18px; border-color:var(--eds-navy); background:var(--eds-navy); color:white; }
-.return-total-label { font-size:.86rem; font-weight:720; }
-.return-total-value { font-size:clamp(1.7rem,3.5vw,2.4rem); line-height:1.12; font-variant-numeric:tabular-nums; }
-.return-total-unit { font-size:.88rem; color:#e0edf9; }
-.return-reference-total { padding-top:8px; margin-top:2px; border-top:1px solid #ffffff30; }
-.return-price-field { display:grid; align-content:start; gap:6px; }
-.return-price-field input { max-width:220px; min-height:40px; }
-.return-price-field small { font-size:.79rem; font-weight:500; color:var(--eds-muted); }
-.return-result-description { color:var(--eds-muted); font-size:.83rem; line-height:1.4; }
-.return-total .return-result-description { color:#e0edf9; }
-.return-result-bar { display:flex; gap:2px; height:6px; margin-top:7px; border-radius:5px; overflow:hidden; background:#ffffff30; }
-.return-part-local { --return-part-color:#1379df; }
-.return-part-equipment { --return-part-color:#68b4f0; }
-.return-part-flow { --return-part-color:#2cb3a0; }
-.return-result-bar span { min-width:0; background:var(--return-part-color); }
-.return-result-part { display:grid; align-content:start; gap:9px; min-width:0; padding:15px; border-top:3px solid var(--return-part-color); }
-.return-result-part dt { display:flex; align-items:center; gap:7px; color:var(--eds-muted); font-weight:720; }
-.return-result-part dd { display:grid; gap:5px; margin:0; }
-.return-part-value { font-size:1.32rem; font-weight:750; font-variant-numeric:tabular-nums; }
-@media(min-width:680px) { .return-questions,.return-result-parts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(min-width:950px) {
-  .return-result-grid { grid-template-columns:minmax(210px,30%) minmax(0,1fr); }
-  .return-result-parts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.return-field { display:grid; gap:5px; min-width:0; }
+.return-field > :is(label,span),.return-period legend { color:var(--eds-ink); font-size:.87rem; font-weight:720; }
+.return-controls :is(input,select) { min-height:44px; }
+.return-help { color:var(--eds-muted); font-size:.825rem; line-height:1.4; }
+.return-point { display:grid; align-items:center; grid-template-columns:clamp(68px,12vw,120px) minmax(0,1fr); gap:12px; min-width:0; }
+.return-point:not(:empty) { margin-top:12px; padding:9px; border:1px solid var(--eds-border); border-radius:10px; background:#f6f9fe; }
+.return-point-media { display:grid; place-items:center; aspect-ratio:16 / 9; overflow:hidden; border-radius:6px; background:#e6effc; color:#2a6098; }
+.return-point-media img { display:block; width:100%; height:100%; object-fit:cover; }
+.return-point-data { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+.return-point-data strong { font-size:.88rem; }
+.return-point-data p { font-size:.79rem; }
+.return-period { min-width:0; border:0; padding:0; margin:17px 0 0; }
+.return-period legend { padding:0; margin-bottom:6px; }
+.return-period-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.return-period-choice {
+  display:flex; align-items:center; justify-content:center; gap:5px; min-height:45px; padding:5px 4px;
+  border:1px solid #c8d9ed; border-radius:8px; background:#fff; cursor:pointer; text-align:center;
 }
-@media(max-width:600px) { .return-calculator .admin-heading { flex-wrap:wrap; } }
-@media(pointer:coarse) { .return-choice { min-height:44px; } }
+.return-period-choice:has(:checked) { border-color:#5799eb; background:#eaf3ff; color:#134c8a; }
+.return-period-choice:hover { border-color:#74a6de; }
+.return-period-choice input[type=radio] { width:14px; height:14px; min-height:0; margin:0; padding:0; flex:none; accent-color:var(--eds-blue); }
+.return-period .return-help { display:block; margin-top:7px; }
+.return-options { min-width:0; border:1px solid var(--eds-border); border-radius:11px; background:#fff; }
+.return-options summary,.return-method summary { cursor:pointer; list-style:none; }
+.return-options summary::-webkit-details-marker,.return-method summary::-webkit-details-marker { display:none; }
+.return-options summary { display:flex; align-items:center; gap:9px; min-height:52px; padding:9px 14px; color:var(--eds-ink); }
+.return-options summary > span:nth-child(2) { flex:1; min-width:0; }
+.return-options summary strong,.return-options summary small { display:block; }
+.return-options summary strong { font-size:.88rem; }
+.return-options summary .return-help { margin-top:2px; }
+.return-options summary > .icon:last-child,.return-method summary > .icon:last-child { flex:none; }
+.return-options[open] > summary > .icon:last-child,.return-method[open] > summary > .icon:last-child { transform:rotate(180deg); }
+.return-options-body { display:grid; gap:12px; margin:0 14px; padding:13px 0 16px; border-top:1px solid var(--eds-border); }
+.return-cost-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.return-output { min-width:0; overflow-wrap:anywhere; border:1px solid var(--eds-border); border-radius:14px; background:#fff; box-shadow:0 5px 18px #2544640d; }
+.return-output > h2 { padding:16px 18px 13px; }
+.return-estimate { display:grid; min-width:0; gap:4px; padding:19px clamp(13px,2vw,21px); margin:0 7px; border-radius:9px; color:#fff; background:linear-gradient(145deg,#1b3253,#214b7b); }
+.return-estimate-label { font-size:.88rem; font-weight:700; color:#dceaff; }
+.return-estimate-amount { font-size:clamp(1.7rem,3.7vw,2.65rem); line-height:1.12; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+.return-estimate p { color:#e1efff; font-size:.84rem; line-height:1.45; }
+.return-result-meta { padding:13px 17px 16px; }
+.return-breakdown { display:grid; gap:8px; margin:0; }
+.return-breakdown div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; }
+.return-breakdown dt { color:var(--eds-muted); font-size:.85rem; }
+.return-breakdown dd { margin:0; font-weight:720; font-variant-numeric:tabular-nums; }
+.return-breakdown dd[data-negative] { color:#a32b3b; }
+.return-method { margin-top:12px; padding-top:9px; border-top:1px solid var(--eds-border); }
+.return-method summary { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:32px; color:#174e89; font-weight:690; font-size:.84rem; }
+.return-method ul { margin:7px 0 0; padding-inline-start:20px; color:var(--eds-muted); font-size:.82rem; }
+.return-method li + li { margin-top:5px; }
+.return-reference-list { margin-top:5px; }
+.return-jump { min-height:44px; }
+@media(min-width:880px) {
+  .return-layout { grid-template-columns:minmax(0,1fr) minmax(315px,39%); }
+  .return-output { position:sticky; top:14px; }
+  .return-jump { display:none; }
+}
+@media(max-width:520px) {
+  .return-header { flex-wrap:wrap; gap:9px; margin-bottom:15px; }
+  .return-cost-fields { grid-template-columns:minmax(0,1fr); }
+}
+
+
+.return-name { margin-top:14px; }
+.return-name + .return-help { margin-top:5px; }
+.return-output .return-method { margin:0 17px 9px; padding-bottom:3px; }
+.return-output-actions { display:flex; flex-wrap:wrap; gap:8px; padding:10px 17px 16px; border-top:1px solid var(--eds-border); }
+.return-output-actions .btn { min-height:42px; }
+.return-output-actions .return-help { flex-basis:100%; }
+.return-history-list { display:grid; gap:0; list-style:none; margin:0; padding:0; }
+.return-history-list li { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:8px 0; }
+.return-history-list li + li { border-top:1px solid var(--eds-border); }
+.return-history-list li > div { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+.return-history-list .btn { min-height:36px; padding:6px 9px; }
+.return-saved-view h3 { overflow-wrap:anywhere; }
+.return-saved-view > .return-help { margin:3px 0 11px; }
+.return-saved-view .return-estimate { margin-inline:0; }
+.return-print { display:none; }
+
+@page return-report { size:A4; margin:17mm; }
+@media print {
+  html:has(.return-print),body:has(.return-print) { background:#fff; }
+  body:has(.return-print) > :not(.return-print) { display:none!important; }
+  .return-print {
+    display:block; page:return-report; color:#162843; font:11pt/1.45 "Segoe UI",system-ui,sans-serif;
+    print-color-adjust:exact; -webkit-print-color-adjust:exact; overflow-wrap:anywhere;
+  }
+  .return-print header { padding-bottom:6mm; border-bottom:1.5pt solid #215892; break-after:avoid; }
+  .return-print header p { color:#215892; font-size:10pt; font-weight:730; }
+  .return-print header h1 { margin-top:2mm; font-size:24pt; line-height:1.15; letter-spacing:-.025em; }
+  .return-print-context { margin:6mm 0; }
+  .return-print h2 { font-size:14pt; line-height:1.25; margin-bottom:2mm; }
+  .return-print-context p { margin-top:1mm; color:#405776; }
+  .return-print .return-estimate { margin:0; padding:5mm; color:#fff; background:#203c62; break-inside:avoid; }
+  .return-print .return-estimate-amount { font-size:27pt; }
+  .return-print .return-result-meta { padding:4mm 0 0; break-inside:avoid; }
+  .return-print-method { margin-top:6mm; padding-top:4mm; border-top:1pt solid #ccd9e8; break-inside:avoid; }
+  .return-print-method ul { margin:2mm 0 0; padding-left:5mm; }
+  .return-print-method li + li { margin-top:1.2mm; }
+  .return-print-note { margin-top:5mm; color:#405776; font-size:9pt; }
+}
 
 
 .eds-list-header {
@@ -2771,181 +2834,299 @@ function updatePointLocation(form) {
   updatePointMedia(form);
 }
 
-const returnStages = [
-  {title:'Local e estrutura',questions:[
-    ['porteLocal','Porte do local',[['Pequeno',25],['Médio',50],['Grande',100]]],
-    ['horaFunc','Grade de horários de funcionamento',[['Até 8 horas',50],['Até 12 horas',100],['Até 24 horas',200]]],
-    ['outrasMid','Existem outras mídias no local?',[['Sim',25],['Não',200]]],
-    ['progPass','O que a programação vai exibir?',[['Propaganda e conteúdo',50],['Apenas propaganda',100]]],
-    ['quantTvs','Quantidade de TVs ou monitores no local',[['1 a 4',50],['5 a 9',150],['10 ou mais',200]]],
-    ['tamMonitor','Tamanho das TVs ou monitores',[['26 a 42 polegadas',50],['46 a 60 polegadas',75],['Maior que 60 polegadas',200]]]
-  ]},
-  {title:'Operação, anúncios e circulação',questions:[
-    ['gerenciar','Quem vai gerenciar a rede?',[['O dono',200],['Um profissional',50],['Não é relevante',null]]],
-    ['nAnunci','Quantidade de anunciantes no mesmo local',[['1 a 4',200],['5 a 9',50],['10 ou mais',25]]],
-    ['quantPontos','Em quantos pontos quer anunciar?',[['1 a 4',25],['5 a 9',75],['10 ou mais',200]]],
-    ['fluxoPess','Fluxo de pessoas no local',[['Baixo',50],['Médio',150],['Alto',200]]],
-    ['fluxo','Como é o fluxo?',[['Concentrado em horários de pico',50],['Constante',150]]]
-  ]},
-  {title:'Perfil e comportamento do público',questions:[
-    ['idade','Faixa etária média do público',[['Menos de 18 anos',50],['18 a 35 anos',100],['36 anos ou mais',200]]],
-    ['genero','Gênero do público',[['Feminino',50],['Masculino',50],['Misto',100]]],
-    ['classeSoc','Classe social do público',[['Baixa',50],['Média',100],['Alta',200]]],
-    ['crianca','O público frequenta o local com crianças?',[['Sim',100],['Não',25]]],
-    ['filaEsp','Tempo nas filas de espera',[['Rápido',50],['Médio',100],['Demorado',200]]]
-  ]}
-];
+const returnPeriodsInDays = new Map([['Diário',1],['Semanal',7],['Mensal',30],['Anual',365]]);
+const returnHistoryKey = 'eds-sales-return-simulations-v1';
+const returnDate = new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const returnMoney = cents => brl.format(cents / 100);
 
-function calculateReturn(values) {
-  // O EDS arredonda cada média antes de somar o total. Os valores abaixo estão em centavos.
-  const weighted=value=>value*({10:103,25:103,50:105,75:105,100:108,150:108,200:108}[value]??100);
-  const average=(...amounts)=>Math.round(amounts.reduce((sum,amount)=>sum+amount,0)/amounts.length);
-  const local=average(...[values.porteLocal,values.horaFunc,values.filaEsp,values.outrasMid,values.progPass,values.gerenciar].filter(value=>value!==null).map(weighted));
-  const equipment=average(...[values.tamMonitor,values.nAnunci,values.quantPontos].map(weighted));
-  const screens=values.quantTvs;
-  const screenFactor={50:130,150:150,200:200}[screens];
-  const audiencePerScreen=screens===values.fluxoPess&&screenFactor?screens*screenFactor:weighted(screens);
-  const flow=average(...[values.fluxo,values.idade,values.genero,values.classeSoc,values.crianca].map(weighted),audiencePerScreen*2);
-  return {local,equipment,flow,total:local+equipment+flow};
+function returnPointDailyPrice(point) {
+  const days = returnPeriodsInDays.get(point.period);
+  const cents = Math.round(Number(point.price) * 100);
+  return days && Number.isSafeInteger(cents) && cents > 0 ? cents / days : null;
 }
 
-const returnPriceFields = [
-  ['airingDays','Em quantos dias do mês a propaganda será exibida?',
-    'min="1" max="31" step="1" required',
-    'Informe de 1 a 31 dias de veiculação.'],
-  ['dailyImpressions','Quantas impressões por dia você estima para essa propaganda?',
-    'min="1" step="1"',
-    'Opcional. Estime as oportunidades de ver esta propaganda nas telas incluídas, considerando a frequência de exibição.'],
-  ['referenceCpm','Qual valor você usará como referência por mil impressões (CPM)?',
-    'min="0.01" step="0.01"',
-    'Opcional. Informe em reais o CPM de uma proposta ou campanha comparável e preencha também as impressões diárias.'],
-  ['monthlyCost','Qual custo mensal essa propaganda precisa cobrir?',
-    'min="0" step="0.01"',
-    'Opcional. Informe em reais a parcela dos custos que cabe a este anúncio. Ela serve de valor mínimo sugerido.']
-];
-
-function returnPriceSuggestion(referenceTotal,{airingDays,dailyImpressions = 0,referenceCpm = 0,monthlyCost = 0}) {
-  const days = Number(airingDays);
-  const impressions = Number(dailyImpressions) * days;
-  const cpm = Math.round(Number(referenceCpm) * 100);
-  const cost = Math.round(Number(monthlyCost) * 100);
-  const useCpm = impressions > 0 && cpm > 0;
-  const base = Math.round(useCpm ? impressions / 1000 * cpm : referenceTotal * days / 30);
-  return {days,impressions,cpm,cost,base,useCpm,amount:Math.max(base,cost)};
+function returnCatalogReference(point,points) {
+  if (!point) return null;
+  const location = pointLocation(point);
+  const group = sharedPointLocations.get(point.locationId) ?? point.locationId;
+  const category = clean(location?.category || point.category).trim();
+  const municipality = place => [clean(place?.city).trim(),clean(place?.state).trim()].join('/');
+  const peers = points.filter(item => {
+    const other = pointLocation(item);
+    const otherGroup = sharedPointLocations.get(item.locationId) ?? item.locationId;
+    return item.id !== point.id && (!group || otherGroup !== group) && category &&
+      clean(other?.category || item.category).trim() === category && returnPointDailyPrice(item) !== null;
+  });
+  const sameCity = location?.city ? peers.filter(item => municipality(pointLocation(item)) === municipality(location)) : [];
+  const matches = sameCity.length ? sameCity : peers;
+  if (matches.length) {
+    const rates = matches.map(returnPointDailyPrice).sort((a,b) => a - b);
+    const midpoint = Math.floor(rates.length / 2);
+    const centsPerDay = rates.length % 2 ? rates[midpoint] : (rates[midpoint - 1] + rates[midpoint]) / 2;
+    return {centsPerDay,kind:'catalog',sample:rates.length,city:sameCity.length ? location.city : ''};
+  }
+  const centsPerDay = returnPointDailyPrice(point);
+  return centsPerDay === null ? null : {centsPerDay,kind:'point'};
 }
 
-function returnCalculatorHeader(title,description) {
-  return adminHeader(title,description,'<a class="btn outline" href="#gerenciar">Voltar aos pontos</a>',true);
+function returnSimulation(reference,days,manual,cost,ads,margin) {
+  const referencePrice = reference ? Math.round(reference.centsPerDay * days) : null;
+  const monthlyCostPerAd = cost !== null && ads > 0 ? cost / ads : null;
+  const exactCost = monthlyCostPerAd === null ? null : monthlyCostPerAd * days / 30;
+  const costPerAd = exactCost === null ? null : Math.round(exactCost);
+  const minimum = exactCost > 0 ? Math.ceil(exactCost * 10000 / (10000 - margin)) : null;
+  const manualPrice = manual === null ? null : Math.round(manual * days / 30);
+  const suggestion = referencePrice === null && minimum === null ? null : Math.max(referencePrice ?? 0,minimum ?? 0);
+  const price = manualPrice ?? suggestion;
+  return {
+    days, price, referencePrice, costPerAd, minimum,
+    remainder:price === null || costPerAd === null ? null : price - costPerAd,
+    manual:manualPrice !== null, cost, ads, margin
+  };
+}
+
+function returnMethod(simulation,reference) {
+  const {days,price,referencePrice,minimum,manual,cost,ads,margin} = simulation;
+  const lines = [];
+  if (manual) lines.push('O preço informado por você foi ajustado de 30 para ' + days + ' dias.');
+  if (reference?.kind === 'catalog') {
+    const places = reference.sample === 1 ? '1 ponto da mesma categoria' : reference.sample + ' pontos da mesma categoria';
+    lines.push((reference.sample === 1 ? 'Referência de ' : 'Mediana de ') + places +
+      (reference.city ? ' em ' + reference.city : '') + ' no seu catálogo. Para ' + days + ' dias, a referência é ' + returnMoney(referencePrice) + '.');
+  }
+  if (reference?.kind === 'point') lines.push('A referência usa o preço cadastrado neste ponto, ajustado para ' + days + ' dias (' + returnMoney(referencePrice) + ').');
+  if (reference) lines.push('Para comparar preços, a calculadora considera semanas de 7 dias, meses de 30 dias e anos de 365 dias.');
+  if (simulation.costPerAd !== null) {
+    lines.push('O custo por anúncio vem de ' + returnMoney(cost) + ' por mês ÷ ' + ads +
+      (ads === 1 ? ' anúncio pago' : ' anúncios pagos') + ', proporcional aos dias escolhidos.');
+    if (minimum !== null) lines.push(margin > 0
+      ? 'Para a margem de ' + new Intl.NumberFormat('pt-BR').format(margin / 100) + '%, o preço mínimo calculado é ' + returnMoney(minimum) + '.'
+      : 'O valor mínimo para cobrir o custo por anúncio é ' + returnMoney(minimum) + '.');
+  }
+  if (!manual && referencePrice !== null && minimum !== null) lines.push('A sugestão usa o maior valor entre a referência do catálogo e o mínimo calculado.');
+  if (price === null) lines.push('Escolha um ponto com preço de referência, informe um preço próprio ou preencha o custo e o número de anúncios pagos.');
+  return lines;
+}
+
+function returnPointSummary(point) {
+  if (!point) return {name:'',details:'',traffic:'',photo:''};
+  const location = pointLocation(point);
+  const name = point.name || location?.name || 'Ponto de divulgação';
+  const details = [location?.category || point.category,location?.city ? locationText(point) : ''].filter(Boolean).join(' · ');
+  const traffic = location?.traffic || point.traffic;
+  return {name,details,traffic:traffic ? traffic + '/dia (estimado)' : '',photo:point.photos?.[0] || ''};
+}
+
+function returnNumber(input,scale = 1) {
+  const number = input.valueAsNumber * scale;
+  return input.validity.valid && Number.isFinite(number) && Number.isSafeInteger(Math.round(number)) ? Math.round(number) : null;
+}
+
+function returnLiveResult(simulation,showCostHint = true) {
+  const {price,days,manual,costPerAd,remainder} = simulation;
+  if (price === null) return '<div class="return-estimate"><span class="return-estimate-label">Preço por anúncio</span>' +
+    '<strong class="return-estimate-amount">A definir</strong><p>Escolha um ponto com preço, informe um valor próprio ou inclua os custos.</p></div>';
+  const costs = costPerAd === null
+    ? (showCostHint ? '<p class="return-help">Inclua os custos para estimar quanto sobra de cada anúncio.</p>' : '')
+    : '<dl class="return-breakdown"><div><dt>Custo por anúncio</dt><dd>' + returnMoney(costPerAd) +
+      '</dd></div><div><dt>Sobra estimada por anúncio</dt><dd' + (remainder < 0 ? ' data-negative' : '') + '>' + returnMoney(remainder) + '</dd></div></dl>';
+  return '<div class="return-estimate"><span class="return-estimate-label">' + (manual ? 'Preço simulado' : 'Preço sugerido') +
+    '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>Por anúncio durante ' + days +
+    ' dias de veiculação</p></div><div class="return-result-meta">' + costs + '</div>';
+}
+
+function returnMethodMarkup(lines) {
+  return '<ul>' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>';
+}
+
+function getReturnHistory() {
+  try {
+    const history = JSON.parse(localStorage.getItem(returnHistoryKey) || '[]');
+    return Array.isArray(history) ? history.filter(item => item?.id && typeof item.name === 'string' &&
+      typeof item.created === 'number' && Number.isFinite(item.created) && Number.isFinite(item.simulation?.price) &&
+      Array.isArray(item.method)) : [];
+  } catch { return []; }
+}
+
+function returnHistoryMarkup(history) {
+  if (!history.length) return '<p class="return-help">As simulações salvas neste navegador aparecem aqui.</p>';
+  return '<ul class="return-history-list">' + history.map(item =>
+    '<li><div><strong>' + esc(item.name) + '</strong><small class="return-help">' + returnDate.format(item.created) +
+    ' · ' + item.simulation.days + ' dias · ' + returnMoney(item.simulation.price) + '</small></div>' +
+    '<button type="button" class="btn outline" data-return-saved="' + esc(item.id) + '" aria-label="Abrir simulação de ' +
+    esc(item.name) + '">Abrir</button></li>'
+  ).join('') + '</ul>';
+}
+
+function buildReturnPrintReport(snapshot) {
+  const {name,created,simulation,details,method} = snapshot;
+  const report = document.createElement('section');
+  report.className = 'return-print';
+  report.innerHTML = '<header><p>Página de Vendas · AlphaSignage</p><h1>Simulação de retorno</h1></header>' +
+    '<div class="return-print-context"><h2>' + esc(name) + '</h2>' +
+    (details ? '<p>' + esc(details) + '</p>' : '') + '<p>' + esc(returnDate.format(created)) + '</p></div>' +
+    returnLiveResult(simulation,false) +
+    '<section class="return-print-method"><h2>Como o valor foi calculado</h2>' + returnMethodMarkup(method) + '</section>' +
+    '<p class="return-print-note">Estimativa para um anúncio no período informado.</p>';
+  return report;
+}
+
+function printReturnSnapshot(snapshot) {
+  $('.return-print')?.remove();
+  const report = buildReturnPrintReport(snapshot);
+  document.body.append(report);
+  const title = document.title;
+  document.title = 'Simulação de retorno - ' + snapshot.name;
+  window.addEventListener('afterprint',() => { report.remove(); document.title = title; },{once:true});
+  window.print();
 }
 
 function renderReturnCalculator() {
   const main = $('#adminMain');
-  const answers = {airingDays:'30'};
-  const stepCount = returnStages.length + 1;
-  let step = 0;
-
-  function draw() {
-    const lastStep = step === returnStages.length;
-    const title = lastStep ? 'Alcance e preço da propaganda' : returnStages[step].title;
-    const fields = lastStep ? returnPriceFields.map(([key,label,attributes,hint]) =>
-      '<div class="return-question return-price-field"><label for="return-' + key + '">' + esc(label) + '</label>' +
-      '<input type="number" name="' + key + '" id="return-' + key + '" ' + attributes +
-      ' value="' + esc(answers[key] ?? '') + '" aria-describedby="return-help-' + key + '">' +
-      '<small id="return-help-' + key + '">' + esc(hint) + '</small></div>'
-    ).join('') : returnStages[step].questions.map(([key,label,choices]) =>
-      '<div class="return-question"><fieldset><legend>' + esc(label) + '</legend><div class="return-choices">' +
-      choices.map(([choice],index) =>
-        '<label class="return-choice"><input type="radio" name="' + key + '" value="' + index + '" required' +
-        (answers[key] === String(index) ? ' checked' : '') + '><span>' + esc(choice) + '</span></label>'
-      ).join('') + '</div></fieldset></div>'
-    ).join('');
-
-    main.innerHTML = '<div class="return-calculator">' +
-      returnCalculatorHeader('Simulador de retorno','Estime quanto cobrar por propaganda nas suas telas.') +
-      '<p class="notice return-calculator-note">' + icon('map-info') +
-      '<span>Responda sobre o ponto e a veiculação para obter uma sugestão mensal por propaganda. Se deixar impressões e CPM em branco, a calculadora usa a estimativa do ponto, tomando 30 dias como referência.</span></p>' +
-      '<section class="panel return-questionnaire" aria-labelledby="returnStepTitle">' +
-      '<header class="return-step"><div><p>Etapa ' + (step + 1) + ' de ' + stepCount + '</p>' +
-      '<h2 id="returnStepTitle" tabindex="-1">' + esc(title) + '</h2></div>' +
-      '<progress class="return-progress" aria-label="Etapa da simulação" max="' + stepCount + '" value="' + (step + 1) + '"></progress></header>' +
-      '<form id="returnForm"><div class="return-questions">' + fields + '</div>' +
-      '<div class="form-actions"><button type="button" class="btn outline" id="returnBack"' + (step === 0 ? ' disabled' : '') + '>Voltar</button>' +
-      '<button class="btn primary" type="submit">' + icon('check') + (lastStep ? 'Simular' : 'Próxima etapa') + '</button></div></form></section></div>';
-
-    const form = $('#returnForm',main);
-    if (lastStep) {
-      const {dailyImpressions,referenceCpm} = form.elements;
-      const syncPricingRequirements = () => {
-        dailyImpressions.required = referenceCpm.value !== '';
-        referenceCpm.required = dailyImpressions.value !== '';
-      };
-      form.oninput = syncPricingRequirements;
-      syncPricingRequirements();
-    }
-    function rememberAnswers() {
-      Object.assign(answers,Object.fromEntries(new FormData(form)));
-    }
-    $('#returnBack',main).onclick = () => {
-      rememberAnswers();
-      step -= 1;
-      draw();
-    };
-    form.onsubmit = event => {
-      event.preventDefault();
-      event.stopPropagation();
-      rememberAnswers();
-      if (lastStep) {
-        const values = Object.fromEntries(returnStages.flatMap(({questions}) =>
-          questions.map(([key,,choices]) => [key,choices[answers[key]][1]])
-        ));
-        const result = calculateReturn(values);
-        renderReturnResult(result,returnPriceSuggestion(result.total,answers));
-        return;
-      }
-      step += 1;
-      draw();
-    };
-    $('#returnStepTitle',main).focus();
-  }
-  draw();
-}
-
-function renderReturnResult({local,equipment,flow,total},price) {
-  const main = $('#adminMain');
-  const currency = cents => brl.format(cents / 100);
-  const schedule = price.days === 1 ? '1 dia de veiculação' : price.days + ' dias de veiculação';
-  const method = price.useCpm
-    ? 'Base de ' + currency(price.base) + ' para ' + new Intl.NumberFormat('pt-BR').format(price.impressions) +
-      ' impressões no período, a ' + currency(price.cpm) + ' por mil.'
-    : 'Base de ' + currency(price.base) + ', calculada pela estimativa do ponto para ' + schedule + '.';
-  const costNote = price.cost > price.base
-    ? '<p class="return-result-description">O custo mensal informado definiu o valor mínimo de ' + currency(price.cost) + '.</p>'
-    : '';
-  const parts = [
-    ['local','Local','pin',local,'Considera o porte, os horários e a operação do local.'],
-    ['equipment','Equipamento','screen',equipment,'Considera o tamanho das telas e o número de anunciantes e pontos.'],
-    ['flow','Fluxo de pessoas','people',flow,'Considera o movimento, o perfil do público e a quantidade de TVs.']
-  ];
+  const points = state.points;
+  const initial = points.find(point => returnPointDailyPrice(point) !== null) ?? points[0];
+  const options = points.map(point => {
+    const {name} = returnPointSummary(point);
+    return '<option value="' + esc(point.id) + '"' + (point === initial ? ' selected' : '') + '>' + esc(name) + '</option>';
+  }).join('');
   main.innerHTML = '<div class="return-calculator">' +
-    returnCalculatorHeader('Resultado da simulação','Sugestão de preço para anunciar neste ponto.') +
-    '<section class="return-result" aria-label="Valores da simulação"><div class="return-result-grid">' +
-    '<div class="panel return-total"><span class="return-total-label">Sugestão de cobrança</span><strong class="return-total-value">' + currency(price.amount) + '</strong>' +
-    '<span class="return-total-unit">por propaganda por mês · ' + schedule + '</span>' +
-    '<p class="return-result-description">' + method + '</p>' + costNote +
-    '<p class="return-result-description return-reference-total">Estimativa do ponto em 30 dias <strong>' + currency(total) + '</strong></p>' +
-    '<div class="return-result-bar" aria-hidden="true">' + parts.map(([key,,,amount]) =>
-      '<span class="return-part-' + key + '" style="flex-grow:' + amount + '"></span>'
-    ).join('') + '</div></div>' +
-    '<dl class="return-result-parts">' + parts.map(([key,label,symbol,amount,description]) =>
-      '<div class="panel return-result-part return-part-' + key + '"><dt>' + icon(symbol) + esc(label) + '</dt>' +
-      '<dd><strong class="return-part-value">' + brl.format(amount / 100) + '</strong><p class="return-result-description">' + esc(description) + '</p></dd></div>'
-    ).join('') + '</dl></div>' +
-    '<div class="form-actions"><button type="button" class="btn primary" id="returnRestart">' + icon('chevron-left') + 'Simular novamente</button></div></section></div>';
+    '<nav class="eds-breadcrumb" aria-label="Caminho"><a href="#gerenciar">Página de Vendas</a><span aria-hidden="true">/</span><strong>Calculadora de retorno</strong></nav>' +
+    '<header class="return-header"><div><h1>Calculadora de retorno</h1>' +
+    '<p>Escolha um ponto e o período para ter uma referência de quanto cobrar por anúncio. Inclua os custos para ver quanto pode sobrar.</p></div>' +
+    '<a class="btn outline" href="#gerenciar">' + icon('chevron-left') + 'Voltar aos pontos</a></header>' +
+    '<form id="returnForm" class="return-layout"><div class="return-controls">' +
+    '<section class="panel return-box" aria-labelledby="returnContextHeading"><div class="return-box-heading">' +
+    '<span class="return-box-icon">' + icon('screen') + '</span><h2 id="returnContextHeading">Ponto e período</h2></div>' +
+    '<label class="return-field">Ponto cadastrado<select name="point"><option value="">Simular outro local</option>' + options + '</select></label>' +
+    '<div class="return-point" id="returnPoint"></div>' +
+    '<label class="return-field return-name">Nome do local<input name="siteName" type="text" maxlength="100" placeholder="Ex. Academia Estação Fit"></label>' +
+    '<p class="return-help">Use um nome que ajude a encontrar esta simulação salva ou identificar o PDF.</p>' +
+    '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-options">' +
+    [7,15,30].map(days => '<label class="return-period-choice"><input type="radio" name="days" value="' + days +
+      (days === 30 ? '" checked' : '"') + '><span>' + days + ' dias</span></label>').join('') +
+    '</div><small class="return-help">A estimativa é para uma propaganda durante todo o período selecionado.</small></fieldset></section>' +
+    '<details class="return-options"><summary><span class="return-box-icon">' + icon('money') +
+    '</span><span><strong>Custos e margem</strong><small class="return-help">Opcional. Veja quanto pode sobrar por anúncio.</small></span>' + icon('down') + '</summary>' +
+    '<div class="return-options-body"><div class="return-cost-fields"><label class="return-field">Custo mensal do ponto (R$)' +
+    '<input name="cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>' +
+    '<label class="return-field">Anúncios pagos por mês<input name="ads" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex. 10"></label></div>' +
+    '<p class="return-help">Some os custos do ponto e informe quantos anúncios pagos devem dividir esse valor.</p>' +
+    '<label class="return-field">Margem desejada sobre o preço (%)<input name="margin" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="Opcional"></label>' +
+    '<p class="return-help">A margem aumenta o preço mínimo sugerido. Deixe o campo vazio para calcular apenas o valor que cobre os custos.</p>' +
+    '<p class="return-help" id="returnCostStatus" role="status" hidden></p></div></details>' +
+    '<details class="return-options"><summary><span class="return-box-icon">' + icon('edit') +
+    '</span><span><strong>Simular com meu preço</strong><small class="return-help">Opcional. Use um valor que você já tem em mente.</small></span>' + icon('down') + '</summary>' +
+    '<div class="return-options-body"><label class="return-field">Preço por anúncio a cada 30 dias (R$)' +
+    '<input name="manual" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 250,00"></label>' +
+    '<p class="return-help">O valor é ajustado aos dias escolhidos para a simulação.</p></div></details>' +
+    '<button type="button" class="btn primary return-jump" id="returnView">Ver estimativa</button>' +
+    '<details class="return-options" id="returnHistory"><summary><span class="return-box-icon">' + icon('calendar') +
+    '</span><span><strong>Simulações salvas</strong><small class="return-help">Consultas guardadas neste navegador.</small></span>' + icon('down') + '</summary>' +
+    '<div class="return-options-body" id="returnHistoryList"></div></details></div>' +
+    '<aside class="return-output" aria-labelledby="returnEstimateHeading"><h2 id="returnEstimateHeading" tabindex="-1">Estimativa por anúncio</h2>' +
+    '<div id="returnResult" aria-live="polite" aria-atomic="true"></div>' +
+    '<details class="return-method"><summary>Como o valor é calculado?' + icon('down') + '</summary><div id="returnMethod"></div></details>' +
+    '<div class="return-output-actions"><button type="button" class="btn primary" id="returnSave">Salvar simulação</button>' +
+    '<button type="button" class="btn outline" id="returnPdf">Salvar como PDF</button>' +
+    '<p class="return-help">Para gerar o PDF, escolha Salvar como PDF na janela de impressão.</p>' +
+    '<p class="return-help" id="returnStatus" role="status" hidden></p></div></aside></form></div>';
 
-  $('#returnRestart',main).onclick = renderReturnCalculator;
-  const heading = $('h1',main);
-  heading.tabIndex = -1;
-  heading.focus();
+  const form = $('#returnForm',main);
+  const fields = form.elements;
+  const pointBox = $('#returnPoint',main);
+  const save = $('#returnSave',main);
+  const pdf = $('#returnPdf',main);
+  const historyList = $('#returnHistoryList',main);
+  const status = $('#returnStatus',main);
+  const costStatus = $('#returnCostStatus',main);
+  let pointInfo;
+  let reference;
+  let simulation;
+  let method;
+
+  function setStatus(message) {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+  function updatePoint() {
+    const selected = pointById(fields.point.value);
+    pointInfo = returnPointSummary(selected);
+    reference = returnCatalogReference(selected,points);
+    fields.siteName.value = pointInfo.name;
+    fields.siteName.setCustomValidity('');
+    pointBox.innerHTML = pointInfo.name ? '<span class="return-point-media">' +
+      (pointInfo.photo ? imageTag(pointInfo.photo,'') : icon('screen')) + '</span><div class="return-point-data"><strong>' +
+      esc(pointInfo.name) + '</strong>' + (pointInfo.details ? '<p>' + esc(pointInfo.details) + '</p>' : '') +
+      (pointInfo.traffic ? '<p>' + esc(pointInfo.traffic) + '</p>' : '') + '</div>' : '';
+  }
+  function updateEstimate() {
+    const days = Number(fields.days.value);
+    const manual = returnNumber(fields.manual,100);
+    const cost = returnNumber(fields.cost,100);
+    const ads = returnNumber(fields.ads);
+    const margin = returnNumber(fields.margin,100) ?? 0;
+    simulation = returnSimulation(reference,days,manual,cost,ads,margin);
+    method = returnMethod(simulation,reference);
+    $('#returnResult',main).innerHTML = returnLiveResult(simulation);
+    $('#returnMethod',main).innerHTML = returnMethodMarkup(method);
+    const incompleteCosts = (fields.cost.value || fields.ads.value || fields.margin.value) && (cost === null || ads === null);
+    const invalidFigures = [fields.cost,fields.ads,fields.margin,fields.manual].some(input => !input.validity.valid);
+    costStatus.hidden = !incompleteCosts;
+    costStatus.textContent = incompleteCosts ? 'Preencha o custo mensal e o número de anúncios pagos para calcular a sobra.' : '';
+    save.disabled = pdf.disabled = simulation.price === null || incompleteCosts || invalidFigures;
+    setStatus('');
+  }
+  function snapshot() {
+    const name = fields.siteName.value.trim();
+    if (!name) {
+      fields.siteName.setCustomValidity('Informe um nome para identificar a simulação.');
+      fields.siteName.reportValidity();
+      fields.siteName.focus();
+      return null;
+    }
+    return {name,details:pointInfo.details,created:Date.now(),simulation,method};
+  }
+  form.oninput = event => {
+    if (event.target === fields.point) updatePoint();
+    if (event.target === fields.siteName) {
+      fields.siteName.setCustomValidity('');
+      setStatus('');
+      return;
+    }
+    updateEstimate();
+  };
+  $('#returnView',main).onclick = () => $('#returnEstimateHeading',main).focus();
+  save.onclick = () => {
+    const current = snapshot();
+    if (!current) return;
+    try {
+      const history = getReturnHistory();
+      const saved = {id:crypto.randomUUID(),...current};
+      localStorage.setItem(returnHistoryKey,JSON.stringify([saved,...history]));
+      historyList.innerHTML = returnHistoryMarkup([saved,...history]);
+      setStatus('Simulação salva neste navegador. Acesse em Simulações salvas.');
+    } catch {
+      setStatus('O navegador não conseguiu salvar a simulação. Use Salvar como PDF para guardar uma cópia.');
+    }
+  };
+  pdf.onclick = () => {
+    const current = snapshot();
+    if (current) printReturnSnapshot(current);
+  };
+  historyList.onclick = event => {
+    const control = event.target.closest('[data-return-saved]');
+    if (!control) return;
+    const saved = getReturnHistory().find(item => item.id === control.dataset.returnSaved);
+    if (!saved) return;
+    openModal('Simulação salva','<div class="return-saved-view"><h3>' + esc(saved.name) + '</h3><p class="return-help">' +
+      esc(returnDate.format(saved.created)) + '</p>' + returnLiveResult(saved.simulation) +
+      '<details class="return-method"><summary>Como o valor foi calculado?' + icon('down') + '</summary>' +
+      returnMethodMarkup(saved.method) + '</details><div class="form-actions"><button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button></div></div>');
+    $('#returnSavedPdf',modal).onclick = () => printReturnSnapshot(saved);
+  };
+  updatePoint();
+  updateEstimate();
+  historyList.innerHTML = returnHistoryMarkup(getReturnHistory());
 }
 
 
