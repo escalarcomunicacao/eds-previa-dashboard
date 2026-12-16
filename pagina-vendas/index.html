@@ -469,6 +469,7 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 .settings-section summary { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:6px 9px; min-height:39px; padding:4px 3px; list-style:none; cursor:pointer; color:var(--ink); font-size:.875rem; font-weight:700; }
 .settings-section summary::-webkit-details-marker { display:none; }
 .settings-section summary:hover { color:var(--blue); }
+.section-example { margin-inline-start:.55em; color:var(--muted); font-size:.8em; font-weight:400; }
 .settings-section summary .icon { width:16px; height:16px; color:#526681; }
 .settings-section[open] summary .icon { transform:rotate(180deg); }
 .settings-section .settings-section-status { padding:2px 6px; border-radius:10px; background:#eef3f8; color:#526681; font-size:.71rem; white-space:nowrap; }
@@ -1436,7 +1437,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <nav class="sales-nav" aria-label="Navegação da vitrine">
       <a href="#locais" aria-label="Locais para anunciar"><span data-icon="screen"></span><span class="sales-wide-label">Locais para anunciar</span><span class="sales-short-label" aria-hidden="true">Locais</span></a>
       <a href="#como-funciona"><span data-icon="ticket"></span>Como funciona</a>
-      <a href="#campanhas" id="navCampaign"><span data-icon="campaign"></span>Campanhas</a>
+      <a href="#campanhas" id="navCampaign"><span data-icon="campaign"></span>Espaços livres</a>
     </nav>
     <div class="sales-header-actions">
       <button type="button" class="btn primary" data-action="contact" aria-label="Fale com a rede"><span data-icon="chat"></span><span class="sales-wide-label">Fale com a rede</span><span class="sales-short-label" aria-hidden="true">Contato</span></button>
@@ -1488,7 +1489,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="point-grid" id="pointGrid"></div>
 </section>
 <section class="how" id="como-funciona"><div class="shell section"><div class="section-head"><div><p class="eyebrow blue">Da escolha à reserva</p><h2>Como funciona</h2></div><button class="btn outline" type="button" data-action="benefits">Por que anunciar em TVs?</button></div><div class="step-grid"><article><span class="tile-icon" data-icon="search"></span><h3>Escolha uma tela</h3><p>Filtre os locais e confira endereço, público, fluxo estimado e especificações.</p></article><article><span class="tile-icon" data-icon="ticket"></span><h3>Revise o anúncio</h3><p>Confira o preço e o período. Clique em Anunciar para seguir para o pagamento.</p></article><article><span class="tile-icon" data-icon="chat"></span><h3>Envie o comprovante</h3><p>Depois do pagamento, envie o comprovante por WhatsApp para combinar a reserva com a rede.</p></article></div></div></section>
-<section id="campanhas" class="shell section editorial" aria-label="Campanhas e avaliações"></section>
+<section id="campanhas" class="shell section editorial" aria-label="Espaços livres"></section>
 </div>
 <div id="offline" class="shell section" hidden><div class="empty"><h2>Página indisponível</h2><p>A vitrine está desativada nas configurações desta prévia.</p></div></div>
 </main>
@@ -1704,7 +1705,7 @@ const initial = {
   settings:{
     isPublic:true, legal:'', company:'AlphaSignage', email:'', phone:'', logo:[], background:[], title:'Sua marca no caminho de quem importa.',
     primary:'#1765c5',secondary:'#ccf4e5',titleColor:'#ffffff',textColor:'#142b4b',
-    campaigns:{enabled:true,title:'Anúncios anteriores',photos:[]},partners:{enabled:true,title:'Referências e parcerias',photos:[]},reviews:{enabled:true,title:'Feedbacks e avaliações',photos:[]}
+    partners:{enabled:true,title:'Parceiros da rede',photos:[]},campaigns:{enabled:true,title:'Espaço livre',photos:[]},reviews:{enabled:true,title:'Espaço livre',photos:[]}
   },
   payment:{instructions:'Olá! Segue o comprovante do anúncio que selecionei na sua página.',pix:'',zip:'',state:'',city:'',district:'',street:'',number:''}
 };
@@ -1798,7 +1799,11 @@ initial.demoMediaDurationRevision = 1;
 
 initial.locations = Object.fromEntries(initial.points.map(point => ['local-' + point.id,locationFromLegacyPoint(point)]));
 initial.points = initial.points.map(point => commercialPoint(point,'local-' + point.id));
-const sections = [['campaigns','Anúncios anteriores'],['partners','Referências e parcerias'],['reviews','Feedbacks e avaliações']];
+const sections = [
+  {key:'partners',label:initial.settings.partners.title},
+  {key:'campaigns',label:initial.settings.campaigns.title,example:'anúncios anteriores',formerTitles:['anuncios anteriores']},
+  {key:'reviews',label:initial.settings.reviews.title,example:'avaliações',formerTitles:['avaliacoes','feedbacks e avaliacoes']}
+];
 const imageRules = {logo:[1,'400 × 400'],background:[1,'1600 × 520'],campaigns:[10,'580 × 350'],partners:[5,'500 × 500'],reviews:[10,'580 × 350'],photos:[10,'300 × 250']};
 const policies = {
   terms:['Termos e Condições','O fluxo da página original prevê a escolha do ponto de divulgação, a revisão das condições e a confirmação da reserva com a rede após o pagamento e o envio do comprovante.'],
@@ -1883,6 +1888,13 @@ let toastTimer;
 const modal = $('#modal');
 const brl = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const clean = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function sectionTitle({label,example,formerTitles}, value) {
+  const title = String(value ?? '').trim();
+  return !example || !title || clean(title) === clean(label) || formerTitles.includes(clean(title)) ? label : title;
+}
+function sectionExample(example) {
+  return example ? ' <span class="section-example">(ex. ' + esc(example) + ')</span>' : '';
+}
 const priceText = (point) => brl.format(Number(point.price || 0));
 const pointById = (id) => state.points.find(point => point.id === id);
 const locationById = (id) => Object.hasOwn(state.locations,id) ? state.locations[id] : undefined;
@@ -2157,26 +2169,29 @@ function renderEditorial() {
     campaigns:[{photo:media('mall'),caption:'Exemplo de veiculação em shopping'},{photo:media('market'),caption:'Exemplo de veiculação em supermercado'},{photo:media('gym'),caption:'Exemplo de veiculação em academia'}],
     reviews:['Exemplo de avaliação sobre a escolha do ponto e o atendimento durante a reserva.','Exemplo de avaliação sobre o acompanhamento da campanha.']
   };
-  const editorialSections = sections.filter(([key]) => key !== 'partners' && settings[key].enabled);
-  $('#campanhas').innerHTML = editorialSections.map(([key]) => {
+  const editorialSections = sections.filter(({key,example}) => example && settings[key].enabled);
+  $('#campanhas').innerHTML = editorialSections.map(definition => {
+    const {key,label,example} = definition;
     const section = settings[key];
     const items = section.photos.length ? section.photos.map(photo => ({photo,caption:''})) : samples[key];
     const i = (slide[key] || 0) % items.length;
-    const title = '<h2>' + esc(section.title) + '</h2>';
+    const title = sectionTitle(definition,section.title);
+    const heading = '<h2>' + esc(title) + (title === label ? sectionExample(example) : '') + '</h2>';
+    const galleryName = title === label ? title + ' (' + example + ')' : title;
     const item = items[i];
     const sliderId = key + ':' + items.length;
     const arrows = items.length > 1 && item.photo
-      ? galleryArrow(-1,'slide-prev',sliderId,section.title) + galleryArrow(1,'slide-next',sliderId,section.title)
+      ? galleryArrow(-1,'slide-prev',sliderId,galleryName) + galleryArrow(1,'slide-next',sliderId,galleryName)
       : '';
     const content = item.photo
-      ? '<figure><div class="point-gallery editorial-gallery">' + imageTag(item.photo,item.caption || section.title) + arrows + '</div>' +
+      ? '<figure><div class="point-gallery editorial-gallery">' + imageTag(item.photo,item.caption || galleryName) + arrows + '</div>' +
         (item.caption ? '<figcaption>' + esc(item.caption) + '</figcaption>' : '') + '</figure>'
       : '<blockquote class="quote"><p>' + esc(item) + '</p><cite>Avaliação demonstrativa</cite></blockquote>';
     const textNavigation = !item.photo && items.length > 1
-      ? '<div class="carousel-controls" aria-label="Navegação de ' + esc(section.title) + '">' +
+      ? '<div class="carousel-controls" aria-label="Navegação de ' + esc(galleryName) + '">' +
         btn('Anterior','slide-prev',{id:sliderId}) + btn('Próximo','slide-next',{id:sliderId}) + '</div>'
       : '';
-    return '<section>' + title + '<div class="carousel">' + content + textNavigation + '</div></section>';
+    return '<section>' + heading + '<div class="carousel">' + content + textNavigation + '</div></section>';
   }).join('');
   $('#navCampaign').hidden = !editorialSections.length;
 }
@@ -2438,10 +2453,9 @@ function renderSalesPartners() {
   section.hidden = !partners.enabled;
   if (!partners.enabled) return;
   const uploads = partners.photos;
-  const signature = JSON.stringify([partners.title,uploads]);
+  const signature = JSON.stringify(uploads);
   if (signature === salesPartnerSignature) return;
   salesPartnerSignature = signature;
-  $('#salesPartnersTitle').textContent = partners.title === initial.settings.partners.title ? 'Parceiros da rede' : partners.title;
   $('#salesPartnersDemo').hidden = Boolean(uploads.length);
   const logos = uploads.length ? uploads.map((photo,i) => ['Logomarca de parceiro ' + (i + 1),photo]) : Object.entries(demoPartnerLogos);
   const track = $('#salesPartnersTrack');
@@ -2588,10 +2602,15 @@ function renderSettings() {
   const s = state.settings;
   const main = $('#adminMain');
   const openSections = new Set($$('.settings-section[open]',main).map(section => section.dataset.settingsSection));
-  const content = sections.map(([key,label]) => '<details class="settings-section" data-settings-section="' + key + '"' + (openSections.has(key) ? ' open' : '') + '>' +
-    '<summary><span>' + esc(label) + '</span><span class="settings-section-status settings-section-on">Ativa</span><span class="settings-section-status settings-section-off">Oculta</span>' + icon('down') + '</summary>' +
-    '<div class="settings-section-body">' + check('Exibir na página de vendas',key + 'Enabled',s[key].enabled) +
-    '<div class="fields">' + field('Título da seção',key + 'Title',s[key].title) + fileField('Adicionar imagens',key + 'Files',key) + '</div>' + thumbs(s[key].photos,key) + '</div></details>').join('');
+  const content = sections.map(definition => {
+    const {key,label,example} = definition;
+    const section = s[key];
+    const titleField = example ? field('Título da seção',key + 'Title',sectionTitle(definition,section.title)) : '';
+    return '<details class="settings-section" data-settings-section="' + key + '"' + (openSections.has(key) ? ' open' : '') + '>' +
+      '<summary><span>' + esc(label) + sectionExample(example) + '</span><span class="settings-section-status settings-section-on">Ativa</span><span class="settings-section-status settings-section-off">Oculta</span>' + icon('down') + '</summary>' +
+      '<div class="settings-section-body">' + check('Exibir na página de vendas',key + 'Enabled',section.enabled) +
+      '<div class="fields">' + titleField + fileField('Adicionar imagens',key + 'Files',key) + '</div>' + thumbs(section.photos,key) + '</div></details>';
+  }).join('');
   main.innerHTML = adminHeader('Configurações da Página de Vendas','Gerencie a publicação, a identidade e o conteúdo da vitrine.',btn('Informações de pagamento','payment',{symbol:'ticket'}) + btn('Link da página de vendas','public-link',{symbol:'link'}),true) +
     '<form id="settingsForm" class="settings-form-compact">' +
     panel('Publicação e contato','<div class="settings-visibility">' + check('Página pública','isPublic',s.isPublic) + '<p class="field-hint">Desative para ocultar a vitrine.</p></div>' +
@@ -3022,8 +3041,9 @@ async function saveSettings(form) {
   next.isPublic = d.has('isPublic');
   next.logo = await updatedImages(form,'logo',next.logo);
   next.background = await updatedImages(form,'background',next.background ?? []);
-  for (const [key,label] of sections) {
-    next[key] = {enabled:d.has(key + 'Enabled'),title:d.get(key + 'Title').trim() || label,photos:await updatedImages(form,key + 'Files',next[key].photos,key)};
+  for (const definition of sections) {
+    const {key} = definition;
+    next[key] = {enabled:d.has(key + 'Enabled'),title:sectionTitle(definition,d.get(key + 'Title')),photos:await updatedImages(form,key + 'Files',next[key].photos,key)};
   }
   state.settings = next;
   state.payment = {...state.payment,...Object.fromEntries(Object.keys(initial.payment).map(key => [key,(d.get(key) ?? '').trim()]))};
