@@ -2837,10 +2837,10 @@ const returnMoney = cents => brl.format(cents / 100);
 
 function returnSimulation(days,manual,cost,ads,margin) {
   const monthlyCostPerAd = cost !== null && ads > 0 ? cost / ads : null;
-  const exactCost = monthlyCostPerAd === null ? null : monthlyCostPerAd * days / 30;
+  const exactCost = monthlyCostPerAd === null || !days ? null : monthlyCostPerAd * days / 30;
   const costPerAd = exactCost === null ? null : Math.round(exactCost);
   const minimum = exactCost > 0 ? Math.ceil(exactCost * 10000 / (10000 - margin)) : null;
-  const manualPrice = manual === null ? null : Math.round(manual * days / 30);
+  const manualPrice = manual === null || !days ? null : Math.round(manual * days / 30);
   const price = manualPrice ?? minimum;
   return {
     days, price, costPerAd, minimum,
@@ -2851,6 +2851,7 @@ function returnSimulation(days,manual,cost,ads,margin) {
 
 function returnMethod(simulation) {
   const {days,price,minimum,manual,cost,ads,margin} = simulation;
+  if (!days) return ['Escolha o período da campanha para calcular a estimativa.'];
   const lines = [];
   if (manual) lines.push('O preço informado por você foi ajustado de 30 para ' + days + ' dias.');
   if (simulation.costPerAd !== null) {
@@ -2872,7 +2873,8 @@ function returnNumber(input,scale = 1) {
 function returnLiveResult(simulation,showCostHint = true) {
   const {price,days,manual,costPerAd,remainder} = simulation;
   if (price === null) return '<div class="return-estimate"><span class="return-estimate-label">Preço por anúncio</span>' +
-    '<strong class="return-estimate-amount">A definir</strong><p>Informe os custos e quantos anúncios pagos espera vender.</p></div>' +
+    '<strong class="return-estimate-amount">A definir</strong><p>' +
+    (days ? 'Informe os custos e quantos anúncios pagos espera vender.' : 'Escolha o período de veiculação para começar.') + '</p></div>' +
     '<div class="return-result-meta"><p class="return-help"><button type="button" class="return-text-button" data-return-costs>Preencher custos</button> ou simular com um preço próprio.</p></div>';
   const costs = costPerAd === null
     ? (showCostHint ? '<p class="return-help"><button type="button" class="return-text-button" data-return-costs>Inclua os custos</button> para estimar quanto sobra de cada anúncio.</p>' : '')
@@ -2944,7 +2946,7 @@ function renderReturnCalculator() {
     '<p class="return-help" id="returnNameHelp">Este nome identifica a simulação salva e o PDF.</p>' +
     '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-options">' +
     [7,15,30].map(days => '<label class="return-period-choice"><input type="radio" name="days" value="' + days +
-      (days === 30 ? '" checked' : '"') + '><span>' + days + ' dias</span></label>').join('') +
+      '" required><span>' + days + ' dias</span></label>').join('') +
     '</div><small class="return-help">A estimativa é para uma propaganda durante todo o período selecionado.</small></fieldset></section>' +
     '<aside class="return-output" aria-labelledby="returnEstimateHeading"><h2 id="returnEstimateHeading" tabindex="-1">Estimativa por anúncio</h2>' +
     '<div id="returnResult" aria-live="polite" aria-atomic="true"></div>' +
