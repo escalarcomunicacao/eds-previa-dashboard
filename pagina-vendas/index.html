@@ -110,13 +110,6 @@
 .return-field > :is(label,span),.return-period legend { color:var(--eds-ink); font-size:.87rem; font-weight:720; }
 .return-controls :is(input,select) { min-height:44px; }
 .return-help { color:var(--eds-muted); font-size:.825rem; line-height:1.4; }
-.return-point { display:grid; align-items:center; grid-template-columns:clamp(68px,12vw,120px) minmax(0,1fr); gap:12px; min-width:0; }
-.return-point:not(:empty) { margin-top:12px; padding:9px; border:1px solid var(--eds-border); border-radius:10px; background:#f6f9fe; }
-.return-point-media { display:grid; place-items:center; aspect-ratio:16 / 9; overflow:hidden; border-radius:6px; background:#e6effc; color:#2a6098; }
-.return-point-media img { display:block; width:100%; height:100%; object-fit:cover; }
-.return-point-data { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
-.return-point-data strong { font-size:.88rem; }
-.return-point-data p { font-size:.79rem; }
 .return-period { min-width:0; border:0; padding:0; margin:17px 0 0; }
 .return-period legend { padding:0; margin-bottom:6px; }
 .return-period-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
@@ -173,8 +166,7 @@
 }
 
 
-.return-name { margin-top:14px; }
-.return-name + .return-help { margin-top:5px; }
+#returnNameHelp { margin-top:5px; }
 .return-output .return-method { margin:0 17px 9px; padding-bottom:3px; }
 .return-output-actions { display:flex; flex-wrap:wrap; gap:8px; padding:10px 17px 16px; border-top:1px solid var(--eds-border); }
 .return-output-actions .btn { min-height:42px; }
@@ -2839,68 +2831,28 @@ function updatePointLocation(form) {
   updatePointMedia(form);
 }
 
-const returnPeriodsInDays = new Map([['Diário',1],['Semanal',7],['Mensal',30],['Anual',365]]);
 const returnHistoryKey = 'eds-sales-return-simulations-v1';
 const returnDate = new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
 const returnMoney = cents => brl.format(cents / 100);
 
-function returnPointDailyPrice(point) {
-  const days = returnPeriodsInDays.get(point.period);
-  const cents = Math.round(Number(point.price) * 100);
-  return days && Number.isSafeInteger(cents) && cents > 0 ? cents / days : null;
-}
-
-function returnCatalogReference(point,points) {
-  if (!point) return null;
-  const location = pointLocation(point);
-  const group = sharedPointLocations.get(point.locationId) ?? point.locationId;
-  const category = clean(location?.category || point.category).trim();
-  const municipality = place => [clean(place?.city).trim(),clean(place?.state).trim()].join('/');
-  const peers = points.filter(item => {
-    const other = pointLocation(item);
-    const otherGroup = sharedPointLocations.get(item.locationId) ?? item.locationId;
-    return item.id !== point.id && (!group || otherGroup !== group) && category &&
-      clean(other?.category || item.category).trim() === category && returnPointDailyPrice(item) !== null;
-  });
-  const sameCity = location?.city ? peers.filter(item => municipality(pointLocation(item)) === municipality(location)) : [];
-  const matches = sameCity.length ? sameCity : peers;
-  if (matches.length) {
-    const rates = matches.map(returnPointDailyPrice).sort((a,b) => a - b);
-    const midpoint = Math.floor(rates.length / 2);
-    const centsPerDay = rates.length % 2 ? rates[midpoint] : (rates[midpoint - 1] + rates[midpoint]) / 2;
-    return {centsPerDay,kind:'catalog',sample:rates.length,city:sameCity.length ? location.city : ''};
-  }
-  const centsPerDay = returnPointDailyPrice(point);
-  return centsPerDay === null ? null : {centsPerDay,kind:'point'};
-}
-
-function returnSimulation(reference,days,manual,cost,ads,margin) {
-  const referencePrice = reference ? Math.round(reference.centsPerDay * days) : null;
+function returnSimulation(days,manual,cost,ads,margin) {
   const monthlyCostPerAd = cost !== null && ads > 0 ? cost / ads : null;
   const exactCost = monthlyCostPerAd === null ? null : monthlyCostPerAd * days / 30;
   const costPerAd = exactCost === null ? null : Math.round(exactCost);
   const minimum = exactCost > 0 ? Math.ceil(exactCost * 10000 / (10000 - margin)) : null;
   const manualPrice = manual === null ? null : Math.round(manual * days / 30);
-  const suggestion = referencePrice === null && minimum === null ? null : Math.max(referencePrice ?? 0,minimum ?? 0);
-  const price = manualPrice ?? suggestion;
+  const price = manualPrice ?? minimum;
   return {
-    days, price, referencePrice, costPerAd, minimum,
+    days, price, costPerAd, minimum,
     remainder:price === null || costPerAd === null ? null : price - costPerAd,
     manual:manualPrice !== null, cost, ads, margin
   };
 }
 
-function returnMethod(simulation,reference) {
-  const {days,price,referencePrice,minimum,manual,cost,ads,margin} = simulation;
+function returnMethod(simulation) {
+  const {days,price,minimum,manual,cost,ads,margin} = simulation;
   const lines = [];
   if (manual) lines.push('O preço informado por você foi ajustado de 30 para ' + days + ' dias.');
-  if (reference?.kind === 'catalog') {
-    const places = reference.sample === 1 ? '1 ponto da mesma categoria' : reference.sample + ' pontos da mesma categoria';
-    lines.push((reference.sample === 1 ? 'Referência de ' : 'Mediana de ') + places +
-      (reference.city ? ' em ' + reference.city : '') + ' no seu catálogo. Para ' + days + ' dias, a referência é ' + returnMoney(referencePrice) + '.');
-  }
-  if (reference?.kind === 'point') lines.push('A referência usa o preço cadastrado neste ponto, ajustado para ' + days + ' dias (' + returnMoney(referencePrice) + ').');
-  if (reference) lines.push('Para comparar preços, a calculadora considera semanas de 7 dias, meses de 30 dias e anos de 365 dias.');
   if (simulation.costPerAd !== null) {
     lines.push('O custo por anúncio vem de ' + returnMoney(cost) + ' por mês ÷ ' + ads +
       (ads === 1 ? ' anúncio pago' : ' anúncios pagos') + ', proporcional aos dias escolhidos.');
@@ -2908,18 +2860,8 @@ function returnMethod(simulation,reference) {
       ? 'Para a margem de ' + new Intl.NumberFormat('pt-BR').format(margin / 100) + '%, o preço mínimo calculado é ' + returnMoney(minimum) + '.'
       : 'O valor mínimo para cobrir o custo por anúncio é ' + returnMoney(minimum) + '.');
   }
-  if (!manual && referencePrice !== null && minimum !== null) lines.push('A sugestão usa o maior valor entre a referência do catálogo e o mínimo calculado.');
-  if (price === null) lines.push('Escolha um ponto com preço de referência, informe um preço próprio ou preencha o custo e o número de anúncios pagos.');
+  if (price === null) lines.push('Preencha o custo mensal e o número de anúncios pagos para estimar quanto cobrar. Você também pode simular um preço próprio.');
   return lines;
-}
-
-function returnPointSummary(point) {
-  if (!point) return {name:'',details:'',traffic:'',photo:''};
-  const location = pointLocation(point);
-  const name = point.name || location?.name || 'Ponto de divulgação';
-  const details = [location?.category || point.category,location?.city ? locationText(point) : ''].filter(Boolean).join(' · ');
-  const traffic = location?.traffic || point.traffic;
-  return {name,details,traffic:traffic ? traffic + '/dia (estimado)' : '',photo:point.photos?.[0] || ''};
 }
 
 function returnNumber(input,scale = 1) {
@@ -2930,12 +2872,14 @@ function returnNumber(input,scale = 1) {
 function returnLiveResult(simulation,showCostHint = true) {
   const {price,days,manual,costPerAd,remainder} = simulation;
   if (price === null) return '<div class="return-estimate"><span class="return-estimate-label">Preço por anúncio</span>' +
-    '<strong class="return-estimate-amount">A definir</strong><p>Escolha um ponto com preço, informe um valor próprio ou inclua os custos.</p></div>';
+    '<strong class="return-estimate-amount">A definir</strong><p>Informe os custos e quantos anúncios pagos espera vender.</p></div>' +
+    '<div class="return-result-meta"><p class="return-help"><button type="button" class="return-text-button" data-return-costs>Preencher custos</button> ou simular com um preço próprio.</p></div>';
   const costs = costPerAd === null
     ? (showCostHint ? '<p class="return-help"><button type="button" class="return-text-button" data-return-costs>Inclua os custos</button> para estimar quanto sobra de cada anúncio.</p>' : '')
     : '<dl class="return-breakdown"><div><dt>Custo por anúncio</dt><dd>' + returnMoney(costPerAd) +
       '</dd></div><div><dt>Sobra estimada por anúncio</dt><dd' + (remainder < 0 ? ' data-negative' : '') + '>' + returnMoney(remainder) + '</dd></div></dl>';
-  return '<div class="return-estimate"><span class="return-estimate-label">' + (manual ? 'Preço simulado' : 'Preço sugerido') +
+  const label = manual ? 'Preço simulado' : simulation.minimum === price && !simulation.margin ? 'Preço para cobrir os custos' : 'Preço sugerido';
+  return '<div class="return-estimate"><span class="return-estimate-label">' + label +
     '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>Por anúncio durante ' + days +
     ' dias de veiculação</p></div><div class="return-result-meta">' + costs + '</div>';
 }
@@ -2988,24 +2932,16 @@ function printReturnSnapshot(snapshot) {
 
 function renderReturnCalculator() {
   const main = $('#adminMain');
-  const points = state.points;
-  const initial = points.find(point => returnPointDailyPrice(point) !== null) ?? points[0];
-  const options = points.map(point => {
-    const {name} = returnPointSummary(point);
-    return '<option value="' + esc(point.id) + '"' + (point === initial ? ' selected' : '') + '>' + esc(name) + '</option>';
-  }).join('');
   main.innerHTML = '<div class="return-calculator">' +
     '<nav class="eds-breadcrumb" aria-label="Caminho"><a href="#gerenciar">Página de Vendas</a><span aria-hidden="true">/</span><strong>Calculadora de retorno</strong></nav>' +
     '<header class="return-header"><div><h1>Calculadora de retorno</h1>' +
-    '<p>Escolha um ponto e o período para ter uma referência de quanto cobrar por anúncio. Inclua os custos para ver quanto pode sobrar.</p></div>' +
+    '<p>Identifique o local, escolha o período e informe os custos esperados para estimar quanto cobrar por anúncio e quanto pode sobrar.</p></div>' +
     '<a class="btn outline" href="#gerenciar">' + icon('chevron-left') + 'Voltar aos pontos</a></header>' +
     '<form id="returnForm" class="return-layout">' +
     '<section class="panel return-box return-setup" aria-labelledby="returnContextHeading"><div class="return-box-heading">' +
-    '<span class="return-box-icon">' + icon('screen') + '</span><h2 id="returnContextHeading">Ponto e período</h2></div>' +
-    '<label class="return-field">Ponto cadastrado<select name="point"><option value="">Simular outro local</option>' + options + '</select></label>' +
-    '<div class="return-point" id="returnPoint"></div>' +
-    '<label class="return-field return-name">Nome do local<input name="siteName" type="text" maxlength="100" placeholder="Ex. Academia Estação Fit"></label>' +
-    '<p class="return-help">Use um nome que ajude a encontrar esta simulação salva ou identificar o PDF.</p>' +
+    '<span class="return-box-icon">' + icon('screen') + '</span><h2 id="returnContextHeading">Local e período</h2></div>' +
+    '<label class="return-field">Nome do local<input name="siteName" type="text" maxlength="100" placeholder="Ex. Academia Estação Fit" aria-describedby="returnNameHelp"></label>' +
+    '<p class="return-help" id="returnNameHelp">Este nome identifica a simulação salva e o PDF.</p>' +
     '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-options">' +
     [7,15,30].map(days => '<label class="return-period-choice"><input type="radio" name="days" value="' + days +
       (days === 30 ? '" checked' : '"') + '><span>' + days + ' dias</span></label>').join('') +
@@ -3018,12 +2954,12 @@ function renderReturnCalculator() {
     '<p class="return-help">Para gerar o PDF, escolha Salvar como PDF na janela de impressão.</p>' +
     '<p class="return-help" id="returnStatus" role="status" hidden></p></div></aside>' +
     '<div class="return-controls">' +
-    '<details class="return-options"><summary><span class="return-box-icon">' + icon('money') +
-    '</span><span><strong>Custos e margem</strong><small class="return-help">Opcional. Veja quanto pode sobrar por anúncio.</small></span>' + icon('down') + '</summary>' +
-    '<div class="return-options-body"><div class="return-cost-fields"><label class="return-field">Custo mensal do ponto (R$)' +
+    '<details class="return-options" open><summary><span class="return-box-icon">' + icon('money') +
+    '</span><span><strong>Custos e margem</strong><small class="return-help">Estime quanto cobrar e quanto pode sobrar por anúncio.</small></span>' + icon('down') + '</summary>' +
+    '<div class="return-options-body"><div class="return-cost-fields"><label class="return-field">Custo mensal estimado para o local (R$)' +
     '<input name="cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>' +
     '<label class="return-field">Anúncios pagos por mês<input name="ads" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex. 10"></label></div>' +
-    '<p class="return-help">Some os custos do ponto e informe quantos anúncios pagos devem dividir esse valor.</p>' +
+    '<p class="return-help">Some os custos que você espera ter nesse local e informe quantos anúncios pagos devem dividir esse valor.</p>' +
     '<label class="return-field">Margem desejada sobre o preço (%)<input name="margin" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="Opcional"></label>' +
     '<p class="return-help">A margem aumenta o preço mínimo sugerido. Deixe o campo vazio para calcular apenas o valor que cobre os custos.</p>' +
     '<p class="return-help" id="returnCostStatus" role="status" hidden></p></div></details>' +
@@ -3039,14 +2975,11 @@ function renderReturnCalculator() {
 
   const form = $('#returnForm',main);
   const fields = form.elements;
-  const pointBox = $('#returnPoint',main);
   const save = $('#returnSave',main);
   const pdf = $('#returnPdf',main);
   const historyList = $('#returnHistoryList',main);
   const status = $('#returnStatus',main);
   const costStatus = $('#returnCostStatus',main);
-  let pointInfo;
-  let reference;
   let simulation;
   let method;
 
@@ -3054,25 +2987,14 @@ function renderReturnCalculator() {
     status.textContent = message;
     status.hidden = !message;
   }
-  function updatePoint() {
-    const selected = pointById(fields.point.value);
-    pointInfo = returnPointSummary(selected);
-    reference = returnCatalogReference(selected,points);
-    fields.siteName.value = pointInfo.name;
-    fields.siteName.setCustomValidity('');
-    pointBox.innerHTML = pointInfo.name ? '<span class="return-point-media">' +
-      (pointInfo.photo ? imageTag(pointInfo.photo,'') : icon('screen')) + '</span><div class="return-point-data"><strong>' +
-      esc(pointInfo.name) + '</strong>' + (pointInfo.details ? '<p>' + esc(pointInfo.details) + '</p>' : '') +
-      (pointInfo.traffic ? '<p>' + esc(pointInfo.traffic) + '</p>' : '') + '</div>' : '';
-  }
   function updateEstimate() {
     const days = Number(fields.days.value);
     const manual = returnNumber(fields.manual,100);
     const cost = returnNumber(fields.cost,100);
     const ads = returnNumber(fields.ads);
     const margin = returnNumber(fields.margin,100) ?? 0;
-    simulation = returnSimulation(reference,days,manual,cost,ads,margin);
-    method = returnMethod(simulation,reference);
+    simulation = returnSimulation(days,manual,cost,ads,margin);
+    method = returnMethod(simulation);
     $('#returnResult',main).innerHTML = returnLiveResult(simulation);
     $('#returnMethod',main).innerHTML = returnMethodMarkup(method);
     const incompleteCosts = (fields.cost.value || fields.ads.value || fields.margin.value) && (cost === null || ads === null);
@@ -3090,10 +3012,9 @@ function renderReturnCalculator() {
       fields.siteName.focus();
       return null;
     }
-    return {name,details:pointInfo.details,created:Date.now(),simulation,method};
+    return {name,created:Date.now(),simulation,method};
   }
   form.oninput = event => {
-    if (event.target === fields.point) updatePoint();
     if (event.target === fields.siteName) {
       fields.siteName.setCustomValidity('');
       setStatus('');
@@ -3135,7 +3056,6 @@ function renderReturnCalculator() {
       returnMethodMarkup(saved.method) + '</details><div class="form-actions"><button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button></div></div>');
     $('#returnSavedPdf',modal).onclick = () => printReturnSnapshot(saved);
   };
-  updatePoint();
   updateEstimate();
   historyList.innerHTML = returnHistoryMarkup(getReturnHistory());
 }
