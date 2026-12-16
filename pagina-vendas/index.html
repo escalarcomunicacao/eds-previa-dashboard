@@ -91,16 +91,16 @@
 .eds-content .admin-heading p { margin-top: 4px; color: var(--eds-muted); font-size: .9rem; }
 .eds-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .eds-page-actions { justify-content: flex-end; }
-.return-calculator { max-width:1160px; margin-inline:auto; }
-.return-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin:4px 0 22px; }
-.return-header h1 { font-size:clamp(1.7rem,3.4vw,2.5rem); line-height:1.12; letter-spacing:-.04em; }
+.return-calculator { max-width:1680px; margin-inline:auto; }
+.return-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin:2px 0 15px; }
+.return-header h1 { font-size:clamp(1.62rem,3vw,2.2rem); line-height:1.12; letter-spacing:-.04em; }
 .return-header p { max-width:59ch; margin-top:7px; color:var(--eds-muted); line-height:1.5; }
 .return-header .btn { flex:none; min-height:40px; }
-.return-layout { display:grid; align-items:start; grid-template-areas:"setup" "output" "extras"; gap:14px; min-width:0; }
+.return-layout { display:grid; align-items:start; grid-template-areas:"setup" "guide" "side"; gap:12px; min-width:0; }
 .return-setup { grid-area:setup; min-width:0; }
-.return-controls { grid-area:extras; display:grid; gap:12px; min-width:0; }
-.return-box { padding:clamp(15px,2.3vw,24px); }
-.return-box-heading { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.return-controls { display:grid; gap:9px; min-width:0; }
+.return-box { padding:clamp(12px,1.45vw,19px); }
+.return-box-heading { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
 .return-box-heading h2,.return-output h2 { color:var(--eds-ink); font-size:1.12rem; line-height:1.3; letter-spacing:-.015em; }
 .return-box-icon {
   display:grid; flex:none; place-items:center; width:36px; height:36px; border-radius:9px;
@@ -133,7 +133,7 @@
 .return-options[open] > summary > .icon:last-child,.return-method[open] > summary > .icon:last-child { transform:rotate(180deg); }
 .return-options-body { display:grid; gap:12px; margin:0 14px; padding:13px 0 16px; border-top:1px solid var(--eds-border); }
 .return-cost-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-.return-output { grid-area:output; min-width:0; overflow-wrap:anywhere; border:1px solid var(--eds-border); border-radius:14px; background:#fff; box-shadow:0 5px 18px #2544640d; }
+.return-output { min-width:0; overflow-wrap:anywhere; border:1px solid var(--eds-border); border-radius:14px; background:#fff; box-shadow:0 5px 18px #2544640d; }
 .return-output > h2 { padding:16px 18px 13px; }
 .return-estimate { display:grid; min-width:0; gap:4px; padding:19px clamp(13px,2vw,21px); margin:0 7px; border-radius:9px; color:#fff; background:linear-gradient(145deg,#1b3253,#214b7b); }
 .return-estimate-label { font-size:.88rem; font-weight:700; color:#dceaff; }
@@ -154,10 +154,9 @@
 .return-text-button { display:inline; padding:0; border:0; background:none; color:#174e89; font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
 @media(min-width:880px) {
   .return-layout {
-    grid-template-columns:minmax(0,1fr) minmax(315px,39%); grid-template-rows:auto 1fr;
-    grid-template-areas:"setup output" "extras output"; gap:14px 18px;
+    grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr); grid-template-rows:auto 1fr;
+    grid-template-areas:"setup side" "guide side"; gap:12px 15px;
   }
-  .return-output { position:sticky; top:14px; }
   .return-jump { display:none; }
 }
 @media(max-width:520px) {
@@ -179,6 +178,49 @@
 .return-saved-view h3 { overflow-wrap:anywhere; }
 .return-saved-view > .return-help { margin:3px 0 11px; }
 .return-saved-view .return-estimate { margin-inline:0; }
+.return-setup-fields { display:grid; align-items:start; gap:12px; }
+.return-setup-fields .return-period { margin:0; }
+.return-guide { grid-area:guide; min-width:0; container-type:inline-size; padding:clamp(12px,1.4vw,19px); }
+.return-guide .return-box-heading { margin-bottom:9px; align-items:flex-start; }
+.return-guide .return-box-heading p { margin-top:3px; }
+.return-guide-progress { display:grid; gap:4px; margin:10px 0; }
+.return-guide-progress p { color:var(--eds-muted); font-size:.79rem; }
+.return-guide-progress progress { width:100%; height:6px; border:0; border-radius:6px; overflow:hidden; background:#e2ebf7; accent-color:var(--eds-blue); }
+.return-guide-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-bottom:10px; }
+.return-guide-steps button {
+  display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:40px; padding:4px;
+  border:1px solid #c8d9ed; border-radius:7px; background:#fff; color:#25466d; font-size:.8rem; font-weight:680;
+}
+.return-guide-steps button[aria-current=step] { border-color:#5799eb; background:#eaf3ff; color:#134c8a; }
+.return-guide-steps button span:first-child { flex:none; font-variant-numeric:tabular-nums; }
+.return-guide-step-title { margin:0 0 8px; font-size:1rem; letter-spacing:-.015em; }
+.return-guide-questions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.return-guide-question { padding:8px 10px; min-width:0; border:1px solid var(--eds-border); border-radius:8px; background:#f6f9fd; }
+.return-guide-question fieldset { margin:0; padding:0; min-width:0; border:0; }
+.return-guide-question legend { padding:0; margin-bottom:5px; color:var(--eds-ink); font-size:.84rem; font-weight:720; }
+.return-guide-choices { display:flex; flex-wrap:wrap; gap:5px; }
+.return-guide-choice {
+  display:flex; align-items:center; gap:5px; min-height:33px; padding:4px 7px; border:1px solid #c8d9ed;
+  border-radius:7px; background:white; font-size:.79rem; font-weight:625; cursor:pointer;
+}
+.return-guide-choice:hover { border-color:#74a6de; }
+.return-guide-choice:has(:checked) { border-color:#5799eb; background:#eaf3ff; color:#134c8a; }
+.return-guide-choice input[type=radio] {
+  flex:none; width:13px; height:13px; min-height:0; margin:0; padding:0; accent-color:var(--eds-blue);
+}
+.return-guide-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:10px; }
+.return-guide-actions .btn { min-height:37px; padding:5px 10px; font-size:.81rem; }
+.return-guide-feedback { margin-top:7px; }
+.return-side { grid-area:side; min-width:0; display:grid; align-content:start; gap:10px; }
+.return-saved-answers { display:grid; gap:5px; }
+.return-saved-answers div { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:8px; color:var(--eds-muted); }
+.return-saved-answers dt,.return-saved-answers dd { margin:0; overflow-wrap:anywhere; }
+.return-saved-answers dd { color:var(--eds-ink); font-weight:680; }
+@container (min-width:560px) { .return-guide-questions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(min-width:680px) { .return-setup-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(pointer:coarse) { .return-guide-choice { min-height:44px; } }
+
+
 .return-print { display:none; }
 
 @page return-report { size:A4; margin:17mm; }
@@ -2831,29 +2873,88 @@ function updatePointLocation(form) {
   updatePointMedia(form);
 }
 
+const returnStages = [
+  {title:'Local e estrutura',questions:[
+    ['porteLocal','Porte do local',[['Pequeno',25],['Médio',50],['Grande',100]]],
+    ['horaFunc','Grade de horários de funcionamento',[['Até 8 horas',50],['Até 12 horas',100],['Até 24 horas',200]]],
+    ['outrasMid','Existem outras mídias no local?',[['Sim',25],['Não',200]]],
+    ['progPass','O que a programação vai exibir?',[['Propaganda e conteúdo',50],['Apenas propaganda',100]]],
+    ['quantTvs','Quantidade de TVs ou monitores no local',[['1 a 4',50],['5 a 9',150],['10 ou mais',200]]],
+    ['tamMonitor','Tamanho das TVs ou monitores',[['26 a 42 polegadas',50],['46 a 60 polegadas',75],['Maior que 60 polegadas',200]]]
+  ]},
+  {title:'Operação, anúncios e circulação',questions:[
+    ['gerenciar','Quem vai gerenciar a rede?',[['O dono',200],['Um profissional',50],['Não é relevante',null]]],
+    ['nAnunci','Quantidade de anunciantes no mesmo local',[['1 a 4',200],['5 a 9',50],['10 ou mais',25]]],
+    ['quantPontos','Em quantos pontos quer anunciar?',[['1 a 4',25],['5 a 9',75],['10 ou mais',200]]],
+    ['fluxoPess','Fluxo de pessoas no local',[['Baixo',50],['Médio',150],['Alto',200]]],
+    ['fluxo','Como é o fluxo?',[['Concentrado em horários de pico',50],['Constante',150]]]
+  ]},
+  {title:'Perfil e comportamento do público',questions:[
+    ['idade','Faixa etária média do público',[['Menos de 18 anos',50],['18 a 35 anos',100],['36 anos ou mais',200]]],
+    ['genero','Gênero do público',[['Feminino',50],['Masculino',50],['Misto',100]]],
+    ['classeSoc','Classe social do público',[['Baixa',50],['Média',100],['Alta',200]]],
+    ['crianca','O público frequenta o local com crianças?',[['Sim',100],['Não',25]]],
+    ['filaEsp','Tempo nas filas de espera',[['Rápido',50],['Médio',100],['Demorado',200]]]
+  ]}
+];
+
+function calculateReturn(values) {
+  // O EDS arredonda cada média antes de somar o total. Os valores abaixo estão em centavos.
+  const weighted=value=>value*({10:103,25:103,50:105,75:105,100:108,150:108,200:108}[value]??100);
+  const average=(...amounts)=>Math.round(amounts.reduce((sum,amount)=>sum+amount,0)/amounts.length);
+  const local=average(...[values.porteLocal,values.horaFunc,values.filaEsp,values.outrasMid,values.progPass,values.gerenciar].filter(value=>value!==null).map(weighted));
+  const equipment=average(...[values.tamMonitor,values.nAnunci,values.quantPontos].map(weighted));
+  const screens=values.quantTvs;
+  const screenFactor={50:130,150:150,200:200}[screens];
+  const audiencePerScreen=screens===values.fluxoPess&&screenFactor?screens*screenFactor:weighted(screens);
+  const flow=average(...[values.fluxo,values.idade,values.genero,values.classeSoc,values.crianca].map(weighted),audiencePerScreen*2);
+  return {local,equipment,flow,total:local+equipment+flow};
+}
+
+
+const returnGuideQuestions = returnStages.flatMap(stage => stage.questions);
+const returnGuideLabels = ['Local e estrutura','Operação','Público'];
+
+function returnGuideReference(answers) {
+  if (Object.keys(answers).length !== returnGuideQuestions.length) return null;
+  const weights = Object.fromEntries(returnGuideQuestions.map(([key,,choices]) => [key,choices[answers[key]][1]]));
+  return calculateReturn(weights);
+}
+
+function returnGuideAnswers(answers) {
+  return returnGuideQuestions.filter(([key]) => Object.hasOwn(answers,key))
+    .map(([key,label,choices]) => [label,choices[answers[key]][0]]);
+}
+
 const returnHistoryKey = 'eds-sales-return-simulations-v1';
 const returnDate = new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
 const returnMoney = cents => brl.format(cents / 100);
 
-function returnSimulation(days,manual,cost,ads,margin) {
+function returnSimulation(days,manual,cost,ads,margin,guide) {
   const monthlyCostPerAd = cost !== null && ads > 0 ? cost / ads : null;
   const exactCost = monthlyCostPerAd === null || !days ? null : monthlyCostPerAd * days / 30;
   const costPerAd = exactCost === null ? null : Math.round(exactCost);
   const minimum = exactCost > 0 ? Math.ceil(exactCost * 10000 / (10000 - margin)) : null;
   const manualPrice = manual === null || !days ? null : Math.round(manual * days / 30);
-  const price = manualPrice ?? minimum;
+  const referencePrice = guide && days ? Math.round(guide.total * days / 30) : null;
+  const suggestion = referencePrice === null ? minimum : Math.max(referencePrice,minimum ?? 0);
+  const price = manualPrice ?? suggestion;
   return {
-    days, price, costPerAd, minimum,
+    days, price, costPerAd, minimum, referencePrice, guide,
     remainder:price === null || costPerAd === null ? null : price - costPerAd,
     manual:manualPrice !== null, cost, ads, margin
   };
 }
 
 function returnMethod(simulation) {
-  const {days,price,minimum,manual,cost,ads,margin} = simulation;
+  const {days,price,minimum,manual,cost,ads,margin,referencePrice,guide} = simulation;
   if (!days) return ['Escolha o período da campanha para calcular a estimativa.'];
   const lines = [];
   if (manual) lines.push('O preço informado por você foi ajustado de 30 para ' + days + ' dias.');
+if (guide) {
+    lines.push('As respostas sobre local, telas e público indicam ' + returnMoney(guide.total) +
+      ' em 30 dias. Para ' + days + ' dias, a referência é ' + returnMoney(referencePrice) + ' por anúncio.');
+  }
   if (simulation.costPerAd !== null) {
     lines.push('O custo por anúncio vem de ' + returnMoney(cost) + ' por mês ÷ ' + ads +
       (ads === 1 ? ' anúncio pago' : ' anúncios pagos') + ', proporcional aos dias escolhidos.');
@@ -2861,7 +2962,8 @@ function returnMethod(simulation) {
       ? 'Para a margem de ' + new Intl.NumberFormat('pt-BR').format(margin / 100) + '%, o preço mínimo calculado é ' + returnMoney(minimum) + '.'
       : 'O valor mínimo para cobrir o custo por anúncio é ' + returnMoney(minimum) + '.');
   }
-  if (price === null) lines.push('Preencha o custo mensal e o número de anúncios pagos para estimar quanto cobrar. Você também pode simular um preço próprio.');
+  if (!manual && guide && minimum > referencePrice) lines.push('O mínimo calculado pelos custos foi usado porque é maior que a referência das perguntas.');
+  if (price === null) lines.push('Responda às perguntas sobre o local para obter um ponto de partida. Custos e preço próprio são opcionais.');
   return lines;
 }
 
@@ -2874,13 +2976,13 @@ function returnLiveResult(simulation,showCostHint = true) {
   const {price,days,manual,costPerAd,remainder} = simulation;
   if (price === null) return '<div class="return-estimate"><span class="return-estimate-label">Preço por anúncio</span>' +
     '<strong class="return-estimate-amount">A definir</strong><p>' +
-    (days ? 'Informe os custos e quantos anúncios pagos espera vender.' : 'Escolha o período de veiculação para começar.') + '</p></div>' +
-    '<div class="return-result-meta"><p class="return-help"><button type="button" class="return-text-button" data-return-costs>Preencher custos</button> ou simular com um preço próprio.</p></div>';
+    (days ? 'Responda às perguntas sobre o local para ver a estimativa.' : 'Escolha o período e responda às perguntas sobre o local.') + '</p></div>' +
+    '<div class="return-result-meta"><p class="return-help">Você pode responder mesmo que ainda esteja montando a proposta.</p></div>';
   const costs = costPerAd === null
     ? (showCostHint ? '<p class="return-help"><button type="button" class="return-text-button" data-return-costs>Inclua os custos</button> para estimar quanto sobra de cada anúncio.</p>' : '')
     : '<dl class="return-breakdown"><div><dt>Custo por anúncio</dt><dd>' + returnMoney(costPerAd) +
       '</dd></div><div><dt>Sobra estimada por anúncio</dt><dd' + (remainder < 0 ? ' data-negative' : '') + '>' + returnMoney(remainder) + '</dd></div></dl>';
-  const label = manual ? 'Preço simulado' : simulation.minimum === price && !simulation.margin ? 'Preço para cobrir os custos' : 'Preço sugerido';
+  const label = manual ? 'Preço simulado' : simulation.minimum === price && !simulation.margin && !(simulation.referencePrice >= price) ? 'Preço para cobrir os custos' : 'Preço sugerido';
   return '<div class="return-estimate"><span class="return-estimate-label">' + label +
     '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>Por anúncio durante ' + days +
     ' dias de veiculação</p></div><div class="return-result-meta">' + costs + '</div>';
@@ -2888,6 +2990,13 @@ function returnLiveResult(simulation,showCostHint = true) {
 
 function returnMethodMarkup(lines) {
   return '<ul>' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>';
+}
+
+function savedReturnAnswers(answers) {
+  if (!Array.isArray(answers) || !answers.length) return '';
+  const items = answers.map(([question,answer]) => '<div><dt>' + esc(question) + '</dt><dd>' + esc(answer) + '</dd></div>');
+  return '<details class="return-method"><summary>Respostas sobre o local' + icon('down') +
+    '</summary><dl class="return-saved-answers">' + items.join('') + '</dl></details>';
 }
 
 function getReturnHistory() {
@@ -2937,18 +3046,23 @@ function renderReturnCalculator() {
   main.innerHTML = '<div class="return-calculator">' +
     '<nav class="eds-breadcrumb" aria-label="Caminho"><a href="#gerenciar">Página de Vendas</a><span aria-hidden="true">/</span><strong>Calculadora de retorno</strong></nav>' +
     '<header class="return-header"><div><h1>Calculadora de retorno</h1>' +
-    '<p>Identifique o local, escolha o período e informe os custos esperados para estimar quanto cobrar por anúncio e quanto pode sobrar.</p></div>' +
+    '<p>Simule um local novo. Escolha o período e responda às perguntas para ter uma referência de quanto cobrar por anúncio.</p></div>' +
     '<a class="btn outline" href="#gerenciar">' + icon('chevron-left') + 'Voltar aos pontos</a></header>' +
     '<form id="returnForm" class="return-layout">' +
     '<section class="panel return-box return-setup" aria-labelledby="returnContextHeading"><div class="return-box-heading">' +
     '<span class="return-box-icon">' + icon('screen') + '</span><h2 id="returnContextHeading">Local e período</h2></div>' +
-    '<label class="return-field">Nome do local<input name="siteName" type="text" maxlength="100" placeholder="Ex. Academia Estação Fit" aria-describedby="returnNameHelp"></label>' +
-    '<p class="return-help" id="returnNameHelp">Este nome identifica a simulação salva e o PDF.</p>' +
+    '<div class="return-setup-fields"><div><label class="return-field">Nome do local<input name="siteName" type="text" maxlength="100" placeholder="Ex. Academia Estação Fit" aria-describedby="returnNameHelp"></label>' +
+    '<p class="return-help" id="returnNameHelp">Identifica a simulação salva e o PDF.</p></div>' +
     '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-options">' +
     [7,15,30].map(days => '<label class="return-period-choice"><input type="radio" name="days" value="' + days +
       '" required><span>' + days + ' dias</span></label>').join('') +
-    '</div><small class="return-help">A estimativa é para uma propaganda durante todo o período selecionado.</small></fieldset></section>' +
-    '<aside class="return-output" aria-labelledby="returnEstimateHeading"><h2 id="returnEstimateHeading" tabindex="-1">Estimativa por anúncio</h2>' +
+    '</div><small class="return-help">Duração da campanha para um anúncio.</small></fieldset></div></section>' +
+    '<section class="panel return-guide" aria-labelledby="returnGuideHeading"><div class="return-box-heading">' +
+    '<span class="return-box-icon">' + icon('chart') + '</span><div><h2 id="returnGuideHeading">Perguntas sobre o local</h2>' +
+    '<p class="return-help">Se o ponto ainda não existe, escolha as opções que mais se aproximam do que você planeja.</p></div></div>' +
+    '<div class="return-guide-progress"><p id="returnGuideCount" role="status"></p><progress id="returnGuideProgress" aria-label="Perguntas respondidas"></progress></div>' +
+    '<div id="returnGuideSteps"></div><div id="returnGuideBody"></div></section>' +
+    '<div class="return-side"><aside class="return-output" aria-labelledby="returnEstimateHeading"><h2 id="returnEstimateHeading" tabindex="-1">Estimativa por anúncio</h2>' +
     '<div id="returnResult" aria-live="polite" aria-atomic="true"></div>' +
     '<details class="return-method"><summary>Como o valor é calculado?' + icon('down') + '</summary><div id="returnMethod"></div></details>' +
     '<div class="return-output-actions"><button type="button" class="btn primary" id="returnSave">Salvar simulação</button>' +
@@ -2956,8 +3070,8 @@ function renderReturnCalculator() {
     '<p class="return-help">Para gerar o PDF, escolha Salvar como PDF na janela de impressão.</p>' +
     '<p class="return-help" id="returnStatus" role="status" hidden></p></div></aside>' +
     '<div class="return-controls">' +
-    '<details class="return-options" open><summary><span class="return-box-icon">' + icon('money') +
-    '</span><span><strong>Custos e margem</strong><small class="return-help">Estime quanto cobrar e quanto pode sobrar por anúncio.</small></span>' + icon('down') + '</summary>' +
+    '<details class="return-options"><summary><span class="return-box-icon">' + icon('money') +
+    '</span><span><strong>Custos e margem</strong><small class="return-help">Opcional. Veja quanto pode sobrar por anúncio.</small></span>' + icon('down') + '</summary>' +
     '<div class="return-options-body"><div class="return-cost-fields"><label class="return-field">Custo mensal estimado para o local (R$)' +
     '<input name="cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>' +
     '<label class="return-field">Anúncios pagos por mês<input name="ads" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex. 10"></label></div>' +
@@ -2973,7 +3087,7 @@ function renderReturnCalculator() {
     '<button type="button" class="btn primary return-jump" id="returnView">Ver estimativa</button>' +
     '<details class="return-options" id="returnHistory"><summary><span class="return-box-icon">' + icon('calendar') +
     '</span><span><strong>Simulações salvas</strong><small class="return-help">Consultas guardadas neste navegador.</small></span>' + icon('down') + '</summary>' +
-    '<div class="return-options-body" id="returnHistoryList"></div></details></div></form></div>';
+    '<div class="return-options-body" id="returnHistoryList"></div></details></div></div></form></div>';
 
   const form = $('#returnForm',main);
   const fields = form.elements;
@@ -2984,6 +3098,83 @@ function renderReturnCalculator() {
   const costStatus = $('#returnCostStatus',main);
   let simulation;
   let method;
+  let guideStep = 0;
+  const guideAnswers = {};
+  const guideSteps = $('#returnGuideSteps',main);
+  const guideBody = $('#returnGuideBody',main);
+
+
+  function updateGuideProgress() {
+    const count = Object.keys(guideAnswers).length;
+    $('#returnGuideCount',main).textContent = count + ' de ' + returnGuideQuestions.length + ' respondidas';
+    const progress = $('#returnGuideProgress',main);
+    progress.max = returnGuideQuestions.length;
+    progress.value = count;
+  }
+  function drawReturnGuide(focusTitle = false) {
+    const stage = returnStages[guideStep];
+    guideSteps.innerHTML = '<nav class="return-guide-steps" aria-label="Etapas das perguntas">' +
+      returnGuideLabels.map((label,index) => '<button type="button" data-return-guide-step="' + index + '"' +
+        (guideStep === index ? ' aria-current="step"' : '') + '><span>' + (index + 1) + '</span><span>' + esc(label) + '</span></button>'
+      ).join('') + '</nav>';
+    guideBody.innerHTML = '<h3 class="return-guide-step-title" id="returnGuideStepTitle" tabindex="-1">' + esc(stage.title) + '</h3>' +
+      '<div class="return-guide-questions">' + stage.questions.map(([key,label,choices]) =>
+        '<div class="return-guide-question"><fieldset><legend>' + esc(label) + '</legend><div class="return-guide-choices">' +
+        choices.map(([choice],index) =>
+          '<label class="return-guide-choice"><input type="radio" name="return-guide-' + key + '" data-return-question="' + key +
+          '" value="' + index + '"' + (guideAnswers[key] === index ? ' checked' : '') + '><span>' + esc(choice) + '</span></label>'
+        ).join('') + '</div></fieldset></div>'
+      ).join('') + '</div><p class="return-help return-guide-feedback" id="returnGuideFeedback" role="status" hidden></p>' +
+      '<div class="return-guide-actions">' +
+      (guideStep > 0 ? '<button type="button" class="btn outline" data-return-guide-action="back">Voltar</button>' : '') +
+      '<button type="button" class="btn primary" data-return-guide-action="next">' +
+      (guideStep === returnStages.length - 1 ? 'Ver estimativa' : 'Próxima etapa') + '</button></div>';
+    updateGuideProgress();
+    if (focusTitle) $('#returnGuideStepTitle',main).focus();
+  }
+  function focusUnansweredQuestion(stage) {
+    const missing = stage.questions.find(([key]) => !Object.hasOwn(guideAnswers,key));
+    if (!missing) return false;
+    const feedback = $('#returnGuideFeedback',main);
+    feedback.textContent = 'Responda às perguntas desta etapa para continuar.';
+    feedback.hidden = false;
+    $('[data-return-question="' + missing[0] + '"]',guideBody).focus();
+    return true;
+  }
+  guideSteps.onclick = event => {
+    const control = event.target.closest('[data-return-guide-step]');
+    if (!control) return;
+    guideStep = Number(control.dataset.returnGuideStep);
+    drawReturnGuide(true);
+  };
+  guideBody.onclick = event => {
+    const action = event.target.closest('[data-return-guide-action]')?.dataset.returnGuideAction;
+    if (action === 'back') {
+      guideStep -= 1;
+      drawReturnGuide(true);
+      return;
+    }
+    if (action !== 'next' || focusUnansweredQuestion(returnStages[guideStep])) return;
+    if (guideStep < returnStages.length - 1) {
+      guideStep += 1;
+      drawReturnGuide(true);
+      return;
+    }
+    const incompleteStage = returnStages.findIndex(stage =>
+      stage.questions.some(([key]) => !Object.hasOwn(guideAnswers,key))
+    );
+    if (incompleteStage >= 0) {
+      guideStep = incompleteStage;
+      drawReturnGuide();
+      focusUnansweredQuestion(returnStages[guideStep]);
+      return;
+    }
+    if (!fields.days.value) {
+      $('[name="days"]',form).focus();
+      return;
+    }
+    $('#returnEstimateHeading',main).focus();
+  };
 
   function setStatus(message) {
     status.textContent = message;
@@ -2995,7 +3186,7 @@ function renderReturnCalculator() {
     const cost = returnNumber(fields.cost,100);
     const ads = returnNumber(fields.ads);
     const margin = returnNumber(fields.margin,100) ?? 0;
-    simulation = returnSimulation(days,manual,cost,ads,margin);
+    simulation = returnSimulation(days,manual,cost,ads,margin,returnGuideReference(guideAnswers));
     method = returnMethod(simulation);
     $('#returnResult',main).innerHTML = returnLiveResult(simulation);
     $('#returnMethod',main).innerHTML = returnMethodMarkup(method);
@@ -3003,7 +3194,7 @@ function renderReturnCalculator() {
     const invalidFigures = [fields.cost,fields.ads,fields.margin,fields.manual].some(input => !input.validity.valid);
     costStatus.hidden = !incompleteCosts;
     costStatus.textContent = incompleteCosts ? 'Preencha o custo mensal e o número de anúncios pagos para calcular a sobra.' : '';
-    save.disabled = pdf.disabled = simulation.price === null || incompleteCosts || invalidFigures;
+    save.disabled = pdf.disabled = simulation.price === null || invalidFigures;
     setStatus('');
   }
   function snapshot() {
@@ -3014,13 +3205,19 @@ function renderReturnCalculator() {
       fields.siteName.focus();
       return null;
     }
-    return {name,created:Date.now(),simulation,method};
+    return {name,created:Date.now(),simulation,method,answers:returnGuideAnswers(guideAnswers)};
   }
   form.oninput = event => {
     if (event.target === fields.siteName) {
       fields.siteName.setCustomValidity('');
       setStatus('');
       return;
+    }
+    const key = event.target.dataset.returnQuestion;
+    if (key) {
+      guideAnswers[key] = Number(event.target.value);
+      $('#returnGuideFeedback',main).hidden = true;
+      updateGuideProgress();
     }
     updateEstimate();
   };
@@ -3055,9 +3252,10 @@ function renderReturnCalculator() {
     openModal('Simulação salva','<div class="return-saved-view"><h3>' + esc(saved.name) + '</h3><p class="return-help">' +
       esc(returnDate.format(saved.created)) + '</p>' + returnLiveResult(saved.simulation,false) +
       '<details class="return-method"><summary>Como o valor foi calculado?' + icon('down') + '</summary>' +
-      returnMethodMarkup(saved.method) + '</details><div class="form-actions"><button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button></div></div>');
+      returnMethodMarkup(saved.method) + '</details>' + savedReturnAnswers(saved.answers) + '<div class="form-actions"><button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button></div></div>');
     $('#returnSavedPdf',modal).onclick = () => printReturnSnapshot(saved);
   };
+  drawReturnGuide();
   updateEstimate();
   historyList.innerHTML = returnHistoryMarkup(getReturnHistory());
 }
