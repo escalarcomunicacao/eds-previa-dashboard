@@ -91,6 +91,55 @@
 .eds-content .admin-heading p { margin-top: 4px; color: var(--eds-muted); font-size: .9rem; }
 .eds-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .eds-page-actions { justify-content: flex-end; }
+.return-calculator .admin-heading { margin-bottom:10px; }
+.return-calculator .btn { min-height:35px; padding:6px 10px; font-size:.82rem; }
+.return-calculator-note { display:flex; align-items:flex-start; gap:7px; margin:0 0 10px; }
+.return-calculator-note .icon { flex:none; }
+.return-questionnaire { padding:clamp(12px,1.4vw,18px); }
+.return-step { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.return-step p { font-size:.82rem; }
+.return-step h2 { margin-top:2px; font-size:1.16rem; line-height:1.25; }
+.return-progress { flex:none; width:clamp(74px,20%,180px); height:7px; border:0; border-radius:8px; overflow:hidden; accent-color:var(--eds-blue); }
+.return-progress::-webkit-progress-bar { background:#dce7f6; }
+.return-questions { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.return-question { min-width:0; padding:10px 12px; border:1px solid var(--eds-border); border-radius:8px; background:#f6f9fd; }
+.return-question fieldset { border:0; margin:0; padding:0; min-width:0; }
+.return-question legend { margin-bottom:8px; padding:0; font-size:.92rem; font-weight:730; line-height:1.35; }
+.return-choices { display:flex; flex-wrap:wrap; gap:6px; }
+.return-choice {
+  display:flex; align-items:center; gap:6px; min-height:35px; padding:5px 9px; border:1px solid #c6d7ec;
+  border-radius:7px; background:#fff; font-size:.85rem; font-weight:600; line-height:1.3; cursor:pointer;
+}
+.return-choice input[type=radio] { flex:none; width:15px; height:15px; min-height:0; margin:0; padding:0; accent-color:var(--eds-blue); }
+.return-choice:hover { border-color:#7ea9db; }
+.return-choice:has(:checked) { border-color:#77a9ed; background:#eaf3ff; color:#164b83; }
+.return-questionnaire .form-actions { margin-top:12px; padding-top:11px; border-top:1px solid var(--eds-border); }
+.return-result-grid,.return-result-parts { display:grid; gap:12px; }
+.return-result-parts { margin:0; }
+.return-result-parts .panel { margin:0; }
+.return-total { display:grid; align-content:start; gap:7px; padding:18px; border-color:var(--eds-navy); background:var(--eds-navy); color:white; }
+.return-total-label { font-size:.86rem; font-weight:720; }
+.return-total-value { font-size:clamp(1.7rem,3.5vw,2.4rem); line-height:1.12; font-variant-numeric:tabular-nums; }
+.return-result-description { color:var(--eds-muted); font-size:.83rem; line-height:1.4; }
+.return-total .return-result-description { color:#e0edf9; }
+.return-result-bar { display:flex; gap:2px; height:6px; margin-top:7px; border-radius:5px; overflow:hidden; background:#ffffff30; }
+.return-part-local { --return-part-color:#1379df; }
+.return-part-equipment { --return-part-color:#68b4f0; }
+.return-part-flow { --return-part-color:#2cb3a0; }
+.return-result-bar span { min-width:0; background:var(--return-part-color); }
+.return-result-part { display:grid; align-content:start; gap:9px; min-width:0; padding:15px; border-top:3px solid var(--return-part-color); }
+.return-result-part dt { display:flex; align-items:center; gap:7px; color:var(--eds-muted); font-weight:720; }
+.return-result-part dd { display:grid; gap:5px; margin:0; }
+.return-part-value { font-size:1.32rem; font-weight:750; font-variant-numeric:tabular-nums; }
+@media(min-width:680px) { .return-questions,.return-result-parts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(min-width:950px) {
+  .return-result-grid { grid-template-columns:minmax(210px,30%) minmax(0,1fr); }
+  .return-result-parts { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:600px) { .return-calculator .admin-heading { flex-wrap:wrap; } }
+@media(pointer:coarse) { .return-choice { min-height:44px; } }
+
+
 .eds-list-header {
   display:flex; align-items:center; gap:6px; padding:7px 9px; margin-bottom:8px;
   border:1px solid #dce6f2; border-radius:11px; background:white; box-shadow:0 2px 6px #2544640d;
@@ -2067,6 +2116,7 @@ function currentMode() {
   const hash = location.hash;
   if (['#vitrine','#conteudo','#locais','#como-funciona','#campanhas'].includes(hash)) return 'public';
   if (hash === '#configuracoes') return 'settings';
+  if (hash === '#calculadora-de-retorno') return 'return';
   if (hash === '#novo-ponto') return 'new';
   if (hash.startsWith('#editar/')) return 'edit';
   return 'list';
@@ -2539,6 +2589,7 @@ function renderList() {
     <header class="eds-list-header" aria-label="Ações de Pontos de Divulgação">
       <a class="btn outline eds-tool" href="#configuracoes" aria-label="Configurações da página" title="Configurações da página">${icon('settings-filled')}<span class="eds-tool-label">Configurações da página</span></a>
       <button class="btn outline eds-tool" type="button" data-action="public-link" aria-label="Link da página de vendas" title="Link da página de vendas">${icon('globe')}<span class="eds-tool-label">Link da página de vendas</span></button>
+      <a class="btn outline eds-tool" href="#calculadora-de-retorno" aria-label="Calculadora de retorno" title="Calculadora de retorno">${icon('chart')}<span class="eds-tool-label">Calculadora de retorno</span></a>
       ${count ? `<div class="eds-point-search"><label class="eds-sr-only" for="pointSearch">Buscar pontos</label><input id="pointSearch" type="search" placeholder="Buscar pontos..." autocomplete="off" value="${esc(pointSearch)}" aria-controls="edsPointResults"><button class="eds-search-clear" type="button" data-action="clear-point-search" aria-label="Limpar busca" title="Limpar busca" hidden>${icon('close')}</button><span class="eds-search-symbol" aria-hidden="true">${icon('search')}</span></div>` : ''}
       <span class="eds-public-status${isPublic ? ' is-active' : ''}" aria-label="${status}" title="${status}"><i aria-hidden="true"></i><span class="eds-desktop-label">${shortStatus}</span><span class="eds-mobile-label">${isPublic ? 'Ativa' : 'Desativada'}</span></span>
     </header>
@@ -2715,6 +2766,133 @@ function updatePointLocation(form) {
   updatePointMedia(form);
 }
 
+const returnStages = [
+  {title:'Local e estrutura',questions:[
+    ['porteLocal','Porte do local',[['Pequeno',25],['Médio',50],['Grande',100]]],
+    ['horaFunc','Grade de horários de funcionamento',[['Até 8 horas',50],['Até 12 horas',100],['Até 24 horas',200]]],
+    ['outrasMid','Existem outras mídias no local?',[['Sim',25],['Não',200]]],
+    ['progPass','O que a programação vai exibir?',[['Propaganda e conteúdo',50],['Apenas propaganda',100]]],
+    ['quantTvs','Quantidade de TVs ou monitores no local',[['1 a 4',50],['5 a 9',150],['10 ou mais',200]]],
+    ['tamMonitor','Tamanho das TVs ou monitores',[['26 a 42 polegadas',50],['46 a 60 polegadas',75],['Maior que 60 polegadas',200]]]
+  ]},
+  {title:'Operação, anúncios e circulação',questions:[
+    ['gerenciar','Quem vai gerenciar a rede?',[['O dono',200],['Um profissional',50]]],
+    ['nAnunci','Quantidade de anunciantes no mesmo local',[['1 a 4',200],['5 a 9',50],['10 ou mais',25]]],
+    ['quantPontos','Em quantos pontos quer anunciar?',[['1 a 4',25],['5 a 9',75],['10 ou mais',200]]],
+    ['fluxoPess','Fluxo de pessoas no local',[['Baixo',50],['Médio',150],['Alto',200]]],
+    ['fluxo','Como é o fluxo?',[['Concentrado em horários de pico',50],['Constante',150]]]
+  ]},
+  {title:'Perfil e comportamento do público',questions:[
+    ['idade','Faixa etária média do público',[['Menos de 18 anos',50],['18 a 35 anos',100],['36 anos ou mais',200]]],
+    ['genero','Gênero do público',[['Feminino',50],['Masculino',50],['Misto',100]]],
+    ['classeSoc','Classe social do público',[['Baixa',50],['Média',100],['Alta',200]]],
+    ['crianca','O público frequenta o local com crianças?',[['Sim',100],['Não',25]]],
+    ['filaEsp','Tempo nas filas de espera',[['Rápido',50],['Médio',100],['Demorado',200]]]
+  ]}
+];
+
+function calculateReturn(values) {
+  // O EDS arredonda cada média antes de somar o total. Os valores abaixo estão em centavos.
+  const weighted=value=>value*({10:103,25:103,50:105,75:105,100:108,150:108,200:108}[value]??100);
+  const average=(...amounts)=>Math.round(amounts.reduce((sum,amount)=>sum+amount,0)/amounts.length);
+  const local=average(...[values.porteLocal,values.horaFunc,values.filaEsp,values.outrasMid,values.progPass,values.gerenciar].map(weighted));
+  const equipment=average(...[values.tamMonitor,values.nAnunci,values.quantPontos].map(weighted));
+  const screens=values.quantTvs;
+  const screenFactor={50:130,150:150,200:200}[screens];
+  const audiencePerScreen=screens===values.fluxoPess&&screenFactor?screens*screenFactor:weighted(screens);
+  const flow=average(...[values.fluxo,values.idade,values.genero,values.classeSoc,values.crianca].map(weighted),audiencePerScreen*2);
+  return {local,equipment,flow,total:local+equipment+flow};
+}
+
+function returnCalculatorHeader(title,description) {
+  return adminHeader(title,description,'<a class="btn outline" href="#gerenciar">Voltar aos pontos</a>',true);
+}
+
+function renderReturnCalculator() {
+  const main = $('#adminMain');
+  const answers = {};
+  let step = 0;
+
+  function draw() {
+    const {title,questions} = returnStages[step];
+    const lastStep = step === returnStages.length - 1;
+    const fields = questions.map(([key,label,choices]) =>
+      '<div class="return-question"><fieldset><legend>' + esc(label) + '</legend><div class="return-choices">' +
+      choices.map(([choice],index) =>
+        '<label class="return-choice"><input type="radio" name="' + key + '" value="' + index + '" required' +
+        (answers[key] === String(index) ? ' checked' : '') + '><span>' + esc(choice) + '</span></label>'
+      ).join('') + '</div></fieldset></div>'
+    ).join('');
+
+    main.innerHTML = '<div class="return-calculator">' +
+      returnCalculatorHeader('Simulador de retorno','Informações sobre o local e o público.') +
+      '<p class="notice return-calculator-note">' + icon('map-info') +
+      '<span>As respostas geram uma estimativa em reais para local, equipamento e fluxo de pessoas. O resultado mostra cada valor e a soma dos três.</span></p>' +
+      '<section class="panel return-questionnaire" aria-labelledby="returnStepTitle">' +
+      '<header class="return-step"><div><p>Etapa ' + (step + 1) + ' de ' + returnStages.length + '</p>' +
+      '<h2 id="returnStepTitle" tabindex="-1">' + esc(title) + '</h2></div>' +
+      '<progress class="return-progress" aria-label="Etapa da simulação" max="' + returnStages.length + '" value="' + (step + 1) + '"></progress></header>' +
+      '<form id="returnForm"><div class="return-questions">' + fields + '</div>' +
+      '<div class="form-actions"><button type="button" class="btn outline" id="returnBack"' + (step === 0 ? ' disabled' : '') + '>Voltar</button>' +
+      '<button class="btn primary" type="submit">' + icon('check') + (lastStep ? 'Simular' : 'Próxima etapa') + '</button></div></form></section></div>';
+
+    const form = $('#returnForm',main);
+    function rememberAnswers() {
+      const values = new FormData(form);
+      for (const [key] of questions) answers[key] = values.get(key);
+    }
+    $('#returnBack',main).onclick = () => {
+      rememberAnswers();
+      step -= 1;
+      draw();
+    };
+    form.onsubmit = event => {
+      event.preventDefault();
+      event.stopPropagation();
+      rememberAnswers();
+      if (lastStep) {
+        const values = Object.fromEntries(returnStages.flatMap(({questions}) =>
+          questions.map(([key,,choices]) => [key,choices[answers[key]][1]])
+        ));
+        renderReturnResult(calculateReturn(values));
+        return;
+      }
+      step += 1;
+      draw();
+    };
+    $('#returnStepTitle',main).focus();
+  }
+  draw();
+}
+
+function renderReturnResult({local,equipment,flow,total}) {
+  const main = $('#adminMain');
+  const parts = [
+    ['local','Local','pin',local,'Considera o porte, os horários e a operação do local.'],
+    ['equipment','Equipamento','screen',equipment,'Considera o tamanho das telas e o número de anunciantes e pontos.'],
+    ['flow','Fluxo de pessoas','people',flow,'Considera o movimento, o perfil do público e a quantidade de TVs.']
+  ];
+  main.innerHTML = '<div class="return-calculator">' +
+    returnCalculatorHeader('Resultado da simulação','Valores em reais calculados a partir das respostas.') +
+    '<section class="return-result" aria-label="Valores da simulação"><div class="return-result-grid">' +
+    '<div class="panel return-total"><span class="return-total-label">Total</span><strong class="return-total-value">' + brl.format(total / 100) + '</strong>' +
+    '<p class="return-result-description">Soma dos valores estimados para local, equipamento e fluxo de pessoas.</p>' +
+    '<div class="return-result-bar" aria-hidden="true">' + parts.map(([key,,,amount]) =>
+      '<span class="return-part-' + key + '" style="flex-grow:' + amount + '"></span>'
+    ).join('') + '</div></div>' +
+    '<dl class="return-result-parts">' + parts.map(([key,label,symbol,amount,description]) =>
+      '<div class="panel return-result-part return-part-' + key + '"><dt>' + icon(symbol) + esc(label) + '</dt>' +
+      '<dd><strong class="return-part-value">' + brl.format(amount / 100) + '</strong><p class="return-result-description">' + esc(description) + '</p></dd></div>'
+    ).join('') + '</dl></div>' +
+    '<div class="form-actions"><button type="button" class="btn primary" id="returnRestart">' + icon('chevron-left') + 'Simular novamente</button></div></section></div>';
+
+  $('#returnRestart',main).onclick = renderReturnCalculator;
+  const heading = $('h1',main);
+  heading.tabIndex = -1;
+  heading.focus();
+}
+
+
 function render() {
   const mode = currentMode();
   if (mode !== 'list') pointSearch = '';
@@ -2725,6 +2903,7 @@ function render() {
   if (mode === 'public') renderPublic();
   if (mode === 'list') renderList();
   if (mode === 'settings') renderSettings();
+  if (mode === 'return') renderReturnCalculator();
   if (mode === 'new') renderPointForm();
   if (mode === 'edit') {
     const point = pointById(location.hash.slice(8));
