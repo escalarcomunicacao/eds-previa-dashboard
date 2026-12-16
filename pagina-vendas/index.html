@@ -204,18 +204,32 @@
 .return-guide .return-box-heading { margin-bottom:9px; align-items:flex-start; }
 .return-guide .return-box-heading p { margin-top:3px; }
 .return-guide-progress { display:grid; gap:4px; margin:10px 0; }
-.return-guide-progress p { color:var(--eds-muted); font-size:.79rem; }
+.return-guide-progress-header { display:flex; justify-content:space-between; align-items:baseline; gap:5px 12px; flex-wrap:wrap; }
+.return-guide-progress p { color:var(--eds-muted); font-size:.8rem; }
+.return-guide-progress .return-guide-current { color:var(--eds-ink); font-weight:730; }
 .return-guide-progress progress { appearance:none; width:100%; height:6px; border:0; border-radius:6px; overflow:hidden; background:#e2ebf7; accent-color:var(--eds-blue); }
 .return-guide-progress progress::-webkit-progress-bar { background:#e2ebf7; }
 .return-guide-progress progress::-webkit-progress-value { background:var(--eds-blue); }
 .return-guide-progress progress::-moz-progress-bar { background:var(--eds-blue); }
-.return-guide-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-bottom:10px; }
-.return-guide-steps button {
-  display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; min-height:40px; padding:4px;
-  border:1px solid #c8d9ed; border-radius:7px; background:#fff; color:#25466d; font-size:.8rem; font-weight:680;
+.return-guide-steps {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; list-style:none;
+  margin:12px 0; padding:0 0 10px; border-bottom:1px solid var(--eds-border);
 }
-.return-guide-steps button[aria-current=step] { border-color:#5799eb; background:#eaf3ff; color:#134c8a; }
-.return-guide-steps button span:first-child { flex:none; font-variant-numeric:tabular-nums; }
+.return-guide-step { position:relative; display:grid; justify-items:center; align-content:start; gap:3px; min-width:0; text-align:center; }
+.return-guide-step:not(:last-child)::after {
+  content:""; position:absolute; top:13px; left:calc(50% + 18px); width:calc(100% - 32px); height:2px; background:#d9e4f2;
+}
+.return-guide-step.is-complete::after { background:#a3bfea; }
+.return-guide-marker {
+  display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
+  background:#edf2f8; color:#465c77; font-size:.78rem; font-weight:740; line-height:1;
+}
+.return-guide-marker .icon { width:15px; height:15px; }
+.return-guide-step[aria-current=step] .return-guide-marker { color:white; background:var(--eds-blue); }
+.return-guide-step.is-complete .return-guide-marker { color:#19579d; background:#e3efff; }
+.return-guide-step-label { color:var(--eds-ink); font-size:.82rem; font-weight:700; line-height:1.2; }
+.return-guide-step-status { color:var(--eds-muted); font-size:.72rem; line-height:1.2; }
+.return-guide-step[aria-current=step] .return-guide-step-status { color:#174e89; font-weight:700; }
 .return-guide-step-title { margin:0 0 8px; font-size:1rem; letter-spacing:-.015em; }
 .return-guide-questions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 .return-guide-question { padding:8px 10px; min-width:0; border:1px solid var(--eds-border); border-radius:8px; background:#f6f9fd; }
@@ -3087,7 +3101,8 @@ function renderReturnCalculator() {
     '<section class="panel return-guide" aria-labelledby="returnGuideHeading"><div class="return-box-heading">' +
     '<span class="return-box-icon">' + icon('chart') + '</span><div><h2 id="returnGuideHeading">Perguntas sobre o local</h2>' +
     '<p class="return-help">Se o ponto ainda não existe, escolha as opções que mais se aproximam do que você planeja.</p></div></div>' +
-    '<div class="return-guide-progress"><p id="returnGuideCount" role="status"></p><progress id="returnGuideProgress" aria-label="Perguntas respondidas"></progress></div>' +
+    '<div class="return-guide-progress"><div class="return-guide-progress-header"><p class="return-guide-current" id="returnGuideCurrent"></p>' +
+    '<p id="returnGuideCount" role="status"></p></div><progress id="returnGuideProgress" aria-label="Perguntas respondidas"></progress></div>' +
     '<div id="returnGuideSteps"></div><div id="returnGuideBody"></div></section>' +
     '<div class="return-side"><aside class="return-output" aria-labelledby="returnEstimateHeading"><h2 id="returnEstimateHeading" tabindex="-1">Estimativa por anúncio</h2>' +
     '<div id="returnResult" aria-live="polite" aria-atomic="true"></div>' +
@@ -3144,10 +3159,16 @@ function renderReturnCalculator() {
   }
   function drawReturnGuide(focusTitle = false) {
     const stage = returnStages[guideStep];
-    guideSteps.innerHTML = '<nav class="return-guide-steps" aria-label="Etapas das perguntas">' +
-      returnGuideLabels.map((label,index) => '<button type="button" data-return-guide-step="' + index + '"' +
-        (guideStep === index ? ' aria-current="step"' : '') + '><span>' + (index + 1) + '</span><span>' + esc(label) + '</span></button>'
-      ).join('') + '</nav>';
+    $('#returnGuideCurrent',main).textContent = 'Etapa ' + (guideStep + 1) + ' de ' + returnStages.length;
+    guideSteps.innerHTML = '<ol class="return-guide-steps" role="list" aria-label="Etapas a responder">' +
+      returnGuideLabels.map((label,index) => {
+        const current = guideStep === index;
+        const complete = !current && returnStages[index].questions.every(([key]) => Object.hasOwn(guideAnswers,key));
+        const status = current ? 'Etapa atual' : complete ? 'Concluída' : 'A responder';
+        return '<li class="return-guide-step' + (complete ? ' is-complete' : '') + '"' + (current ? ' aria-current="step"' : '') + '>' +
+          '<span class="return-guide-marker" aria-hidden="true">' + (complete ? icon('check') : index + 1) + '</span>' +
+          '<span class="return-guide-step-label">' + esc(label) + '</span><span class="return-guide-step-status">' + status + '</span></li>';
+      }).join('') + '</ol>';
     guideBody.innerHTML = '<h3 class="return-guide-step-title" id="returnGuideStepTitle" tabindex="-1">' + esc(stage.title) + '</h3>' +
       '<div class="return-guide-questions">' + stage.questions.map(([key,label,choices]) =>
         '<div class="return-guide-question"><fieldset><legend>' + esc(label) + '</legend><div class="return-guide-choices">' +
@@ -3172,12 +3193,6 @@ function renderReturnCalculator() {
     $('[data-return-question="' + missing[0] + '"]',guideBody).focus();
     return true;
   }
-  guideSteps.onclick = event => {
-    const control = event.target.closest('[data-return-guide-step]');
-    if (!control) return;
-    guideStep = Number(control.dataset.returnGuideStep);
-    drawReturnGuide(true);
-  };
   guideBody.onclick = event => {
     const action = event.target.closest('[data-return-guide-action]')?.dataset.returnGuideAction;
     if (action === 'back') {
