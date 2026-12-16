@@ -120,6 +120,11 @@
 .return-total { display:grid; align-content:start; gap:7px; padding:18px; border-color:var(--eds-navy); background:var(--eds-navy); color:white; }
 .return-total-label { font-size:.86rem; font-weight:720; }
 .return-total-value { font-size:clamp(1.7rem,3.5vw,2.4rem); line-height:1.12; font-variant-numeric:tabular-nums; }
+.return-total-unit { font-size:.88rem; color:#e0edf9; }
+.return-reference-total { padding-top:8px; margin-top:2px; border-top:1px solid #ffffff30; }
+.return-price-field { display:grid; align-content:start; gap:6px; }
+.return-price-field input { max-width:220px; min-height:40px; }
+.return-price-field small { font-size:.79rem; font-weight:500; color:var(--eds-muted); }
 .return-result-description { color:var(--eds-muted); font-size:.83rem; line-height:1.4; }
 .return-total .return-result-description { color:#e0edf9; }
 .return-result-bar { display:flex; gap:2px; height:6px; margin-top:7px; border-radius:5px; overflow:hidden; background:#ffffff30; }
@@ -2804,19 +2809,50 @@ function calculateReturn(values) {
   return {local,equipment,flow,total:local+equipment+flow};
 }
 
+const returnPriceFields = [
+  ['airingDays','Em quantos dias do mês a propaganda será exibida?',
+    'min="1" max="31" step="1" required',
+    'Informe de 1 a 31 dias de veiculação.'],
+  ['dailyImpressions','Quantas impressões por dia você estima para essa propaganda?',
+    'min="1" step="1"',
+    'Opcional. Estime as oportunidades de ver esta propaganda nas telas incluídas, considerando a frequência de exibição.'],
+  ['referenceCpm','Qual valor você usará como referência por mil impressões (CPM)?',
+    'min="0.01" step="0.01"',
+    'Opcional. Informe em reais o CPM de uma proposta ou campanha comparável e preencha também as impressões diárias.'],
+  ['monthlyCost','Qual custo mensal essa propaganda precisa cobrir?',
+    'min="0" step="0.01"',
+    'Opcional. Informe em reais a parcela dos custos que cabe a este anúncio. Ela serve de valor mínimo sugerido.']
+];
+
+function returnPriceSuggestion(referenceTotal,{airingDays,dailyImpressions = 0,referenceCpm = 0,monthlyCost = 0}) {
+  const days = Number(airingDays);
+  const impressions = Number(dailyImpressions) * days;
+  const cpm = Math.round(Number(referenceCpm) * 100);
+  const cost = Math.round(Number(monthlyCost) * 100);
+  const useCpm = impressions > 0 && cpm > 0;
+  const base = Math.round(useCpm ? impressions / 1000 * cpm : referenceTotal * days / 30);
+  return {days,impressions,cpm,cost,base,useCpm,amount:Math.max(base,cost)};
+}
+
 function returnCalculatorHeader(title,description) {
   return adminHeader(title,description,'<a class="btn outline" href="#gerenciar">Voltar aos pontos</a>',true);
 }
 
 function renderReturnCalculator() {
   const main = $('#adminMain');
-  const answers = {};
+  const answers = {airingDays:'30'};
+  const stepCount = returnStages.length + 1;
   let step = 0;
 
   function draw() {
-    const {title,questions} = returnStages[step];
-    const lastStep = step === returnStages.length - 1;
-    const fields = questions.map(([key,label,choices]) =>
+    const lastStep = step === returnStages.length;
+    const title = lastStep ? 'Alcance e preço da propaganda' : returnStages[step].title;
+    const fields = lastStep ? returnPriceFields.map(([key,label,attributes,hint]) =>
+      '<div class="return-question return-price-field"><label for="return-' + key + '">' + esc(label) + '</label>' +
+      '<input type="number" name="' + key + '" id="return-' + key + '" ' + attributes +
+      ' value="' + esc(answers[key] ?? '') + '" aria-describedby="return-help-' + key + '">' +
+      '<small id="return-help-' + key + '">' + esc(hint) + '</small></div>'
+    ).join('') : returnStages[step].questions.map(([key,label,choices]) =>
       '<div class="return-question"><fieldset><legend>' + esc(label) + '</legend><div class="return-choices">' +
       choices.map(([choice],index) =>
         '<label class="return-choice"><input type="radio" name="' + key + '" value="' + index + '" required' +
@@ -2825,21 +2861,29 @@ function renderReturnCalculator() {
     ).join('');
 
     main.innerHTML = '<div class="return-calculator">' +
-      returnCalculatorHeader('Simulador de retorno','Informações sobre o local e o público.') +
+      returnCalculatorHeader('Simulador de retorno','Estime quanto cobrar por propaganda nas suas telas.') +
       '<p class="notice return-calculator-note">' + icon('map-info') +
-      '<span>As respostas geram uma estimativa em reais para local, equipamento e fluxo de pessoas. O resultado mostra cada valor e a soma dos três.</span></p>' +
+      '<span>Responda sobre o ponto e a veiculação para obter uma sugestão mensal por propaganda. Se deixar impressões e CPM em branco, a calculadora usa a estimativa do ponto, tomando 30 dias como referência.</span></p>' +
       '<section class="panel return-questionnaire" aria-labelledby="returnStepTitle">' +
-      '<header class="return-step"><div><p>Etapa ' + (step + 1) + ' de ' + returnStages.length + '</p>' +
+      '<header class="return-step"><div><p>Etapa ' + (step + 1) + ' de ' + stepCount + '</p>' +
       '<h2 id="returnStepTitle" tabindex="-1">' + esc(title) + '</h2></div>' +
-      '<progress class="return-progress" aria-label="Etapa da simulação" max="' + returnStages.length + '" value="' + (step + 1) + '"></progress></header>' +
+      '<progress class="return-progress" aria-label="Etapa da simulação" max="' + stepCount + '" value="' + (step + 1) + '"></progress></header>' +
       '<form id="returnForm"><div class="return-questions">' + fields + '</div>' +
       '<div class="form-actions"><button type="button" class="btn outline" id="returnBack"' + (step === 0 ? ' disabled' : '') + '>Voltar</button>' +
       '<button class="btn primary" type="submit">' + icon('check') + (lastStep ? 'Simular' : 'Próxima etapa') + '</button></div></form></section></div>';
 
     const form = $('#returnForm',main);
+    if (lastStep) {
+      const {dailyImpressions,referenceCpm} = form.elements;
+      const syncPricingRequirements = () => {
+        dailyImpressions.required = referenceCpm.value !== '';
+        referenceCpm.required = dailyImpressions.value !== '';
+      };
+      form.oninput = syncPricingRequirements;
+      syncPricingRequirements();
+    }
     function rememberAnswers() {
-      const values = new FormData(form);
-      for (const [key] of questions) answers[key] = values.get(key);
+      Object.assign(answers,Object.fromEntries(new FormData(form)));
     }
     $('#returnBack',main).onclick = () => {
       rememberAnswers();
@@ -2854,7 +2898,8 @@ function renderReturnCalculator() {
         const values = Object.fromEntries(returnStages.flatMap(({questions}) =>
           questions.map(([key,,choices]) => [key,choices[answers[key]][1]])
         ));
-        renderReturnResult(calculateReturn(values));
+        const result = calculateReturn(values);
+        renderReturnResult(result,returnPriceSuggestion(result.total,answers));
         return;
       }
       step += 1;
@@ -2865,18 +2910,29 @@ function renderReturnCalculator() {
   draw();
 }
 
-function renderReturnResult({local,equipment,flow,total}) {
+function renderReturnResult({local,equipment,flow,total},price) {
   const main = $('#adminMain');
+  const currency = cents => brl.format(cents / 100);
+  const schedule = price.days === 1 ? '1 dia de veiculação' : price.days + ' dias de veiculação';
+  const method = price.useCpm
+    ? 'Base de ' + currency(price.base) + ' para ' + new Intl.NumberFormat('pt-BR').format(price.impressions) +
+      ' impressões no período, a ' + currency(price.cpm) + ' por mil.'
+    : 'Base de ' + currency(price.base) + ', calculada pela estimativa do ponto para ' + schedule + '.';
+  const costNote = price.cost > price.base
+    ? '<p class="return-result-description">O custo mensal informado definiu o valor mínimo de ' + currency(price.cost) + '.</p>'
+    : '';
   const parts = [
     ['local','Local','pin',local,'Considera o porte, os horários e a operação do local.'],
     ['equipment','Equipamento','screen',equipment,'Considera o tamanho das telas e o número de anunciantes e pontos.'],
     ['flow','Fluxo de pessoas','people',flow,'Considera o movimento, o perfil do público e a quantidade de TVs.']
   ];
   main.innerHTML = '<div class="return-calculator">' +
-    returnCalculatorHeader('Resultado da simulação','Valores em reais calculados a partir das respostas.') +
+    returnCalculatorHeader('Resultado da simulação','Sugestão de preço para anunciar neste ponto.') +
     '<section class="return-result" aria-label="Valores da simulação"><div class="return-result-grid">' +
-    '<div class="panel return-total"><span class="return-total-label">Total</span><strong class="return-total-value">' + brl.format(total / 100) + '</strong>' +
-    '<p class="return-result-description">Soma dos valores estimados para local, equipamento e fluxo de pessoas.</p>' +
+    '<div class="panel return-total"><span class="return-total-label">Sugestão de cobrança</span><strong class="return-total-value">' + currency(price.amount) + '</strong>' +
+    '<span class="return-total-unit">por propaganda por mês · ' + schedule + '</span>' +
+    '<p class="return-result-description">' + method + '</p>' + costNote +
+    '<p class="return-result-description return-reference-total">Estimativa do ponto em 30 dias <strong>' + currency(total) + '</strong></p>' +
     '<div class="return-result-bar" aria-hidden="true">' + parts.map(([key,,,amount]) =>
       '<span class="return-part-' + key + '" style="flex-grow:' + amount + '"></span>'
     ).join('') + '</div></div>' +
