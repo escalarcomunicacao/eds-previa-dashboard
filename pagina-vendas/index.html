@@ -455,14 +455,35 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 .settings-form-compact .settings-colors { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; }
 .settings-form-compact .settings-colors input { padding:3px 5px; }
 .settings-form-compact .settings-brand .field-hint, .settings-section .fields .field-hint { margin:0; }
-.settings-payment { scroll-margin-top:12px; }
-.settings-payment .settings-pix-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.settings-payment .settings-billing-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.settings-payment h3 { margin:11px 0 0; font-size:.94rem; }
-.settings-payment [data-action="pix-guide"], .settings-payment #pixGuide { margin-top:7px; }
-.settings-payment [data-action="pix-guide"] { min-height:31px; padding:4px 8px; }
-@media(max-width:560px) {
-  .settings-payment :is(.settings-pix-fields,.settings-billing-fields) { grid-template-columns:minmax(0,1fr); }
+.settings-payment { align-self:start; }
+.settings-payment h2 { display:flex; align-items:center; gap:7px; font-size:.96rem; letter-spacing:0; }
+.settings-payment h2 .icon { width:16px; height:16px; color:var(--blue); }
+.settings-payment-summary { display:grid; gap:4px; margin:8px 0 10px; font-size:.82rem; line-height:1.35; }
+.settings-payment-summary p { margin:0; }
+.settings-payment-summary .field-hint { margin:0; }
+.settings-payment .btn { min-height:34px; padding:5px 9px; font-size:.8rem; }
+#modal:has(#paymentForm) { width:min(480px,calc(100% - 24px)); border-radius:10px; }
+#modal:has(#paymentForm) > .modal-header { padding:11px 16px; background:var(--eds-navy,#23395e); color:white; }
+#modal:has(#paymentForm) > .modal-header h2 { font-size:1rem; letter-spacing:0; color:inherit; }
+#modal:has(#paymentForm) > .modal-header .close { color:inherit; background:#ffffff20; }
+#modal:has(#paymentForm) > .modal-header .close:hover { background:#ffffff35; }
+#modal:has(#paymentForm) > #modalBody { padding:15px 16px 13px; }
+#paymentForm { display:grid; gap:12px; }
+#paymentForm label { display:grid; min-width:0; gap:4px; font-size:.8rem; }
+#paymentForm :is(input,select,textarea) { min-width:0; width:100%; min-height:34px; padding:6px 8px; font-size:.86rem; }
+#paymentForm textarea { min-height:60px; resize:vertical; }
+#paymentForm [data-action="pix-guide"] { margin-top:4px; padding:0; font-size:.78rem; text-align:left; }
+#paymentForm #pixGuide { margin:7px 0 0; padding:7px 9px; font-size:.8rem; }
+#paymentForm fieldset { min-width:0; margin:0; padding:9px 0 0; border:0; border-top:1px solid var(--line); }
+#paymentForm legend { padding:0 7px; margin-inline:auto; font-size:.83rem; font-weight:700; }
+#paymentForm .settings-billing-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 10px; }
+#paymentForm .form-actions { margin-top:3px; padding-top:11px; border-top:1px solid var(--line); }
+#paymentForm .form-actions .btn { min-height:34px; padding:5px 9px; font-size:.8rem; }
+@media(max-width:425px) {
+  #paymentForm .settings-billing-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:320px) {
+  #paymentForm .settings-billing-fields { grid-template-columns:minmax(0,1fr); }
 }
 .settings-sections { margin-top:5px; }
 .settings-section + .settings-section { border-top:1px solid var(--line); }
@@ -479,7 +500,7 @@ html.is-sorting-points { overflow-anchor: none; scroll-behavior: auto; user-sele
 .settings-section-body { padding:2px 3px 10px; }
 @media(min-width:800px) {
   #settingsForm.settings-form-compact { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #settingsForm > :is(.settings-content,.settings-payment,.form-actions) { grid-column:1/-1; }
+  #settingsForm > .form-actions { grid-column:1/-1; }
   .settings-form-compact .settings-colors { grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 @media(max-width:480px) {
@@ -2611,7 +2632,7 @@ function renderSettings() {
       '<div class="settings-section-body">' + check('Exibir na página de vendas',key + 'Enabled',section.enabled) +
       '<div class="fields">' + titleField + fileField('Adicionar imagens',key + 'Files',key) + '</div>' + thumbs(section.photos,key) + '</div></details>';
   }).join('');
-  main.innerHTML = adminHeader('Configurações da Página de Vendas','Gerencie a publicação, a identidade e o conteúdo da vitrine.',btn('Informações de pagamento','payment',{symbol:'ticket'}) + btn('Link da página de vendas','public-link',{symbol:'link'}),true) +
+  main.innerHTML = adminHeader('Configurações da Página de Vendas','Gerencie a publicação, a identidade e o conteúdo da vitrine.',btn('Link da página de vendas','public-link',{symbol:'link'}),true) +
     '<form id="settingsForm" class="settings-form-compact">' +
     panel('Publicação e contato','<div class="settings-visibility">' + check('Página pública','isPublic',s.isPublic) + '<p class="field-hint">Desative para ocultar a vitrine.</p></div>' +
       '<div class="fields">' + field('Razão social','legal',s.legal) + field('Nome fantasia','company',s.company) +
@@ -2910,25 +2931,44 @@ function contact(point,inquiry=false,asPlan=false) {
 
 function paymentSettingsPanel() {
   const payment = {...initial.payment,...state.payment};
-  const pix = '<div class="fields settings-pix-fields">' +
-    field('Chave Pix (telefone) ou Copia e Cola','pix',payment.pix,'placeholder="Valor de teste"') +
-    textArea('Mensagem a ser enviada com o comprovante','instructions',payment.instructions) + '</div>';
-  const billing = '<h3>Endereço de cobrança</h3><div class="fields settings-billing-fields">' +
-    field('CEP','zip',payment.zip) + select('Estado','state',stateOptions,payment.state) +
-    field('Cidade','city',payment.city) + field('Bairro','district',payment.district) +
-    field('Rua','street',payment.street) + field('Número','number',payment.number) + '</div>';
-  return panel('Informações de pagamento',
-    '<p class="field-hint">Configure o Pix e a mensagem padrão do comprovante. Use dados fictícios nesta prévia.</p>' + pix +
-    '<button type="button" class="btn outline" data-action="pix-guide" aria-controls="pixGuide" aria-expanded="false">Ver passo a passo do Pix</button>' +
-    '<p id="pixGuide" class="notice" hidden>Consulte suas chaves na área Pix do app do banco. Para configurar o pagamento, informe o telefone cadastrado como chave ou cole um código Pix Copia e Cola.</p>' +
-    billing,'settings-payment');
+  const hasPix = Boolean(payment.pix.trim());
+  return '<section class="panel settings-payment" aria-labelledby="paymentSettingsTitle">' +
+    '<h2 id="paymentSettingsTitle">' + icon('ticket') + 'Informações de pagamento</h2>' +
+    '<div class="settings-payment-summary" aria-live="polite">' +
+    '<p>Chave Pix <strong id="paymentPixStatus">' + (hasPix ? 'configurada' : 'não configurada') + '</strong></p>' +
+    '<p id="paymentPixHint" class="field-hint"' + (hasPix ? ' hidden' : '') + '>O pagamento também pode ser combinado pelo WhatsApp.</p>' +
+    '<p>Mensagem do comprovante <strong id="paymentMessageStatus">' + (payment.instructions.trim() ? 'definida' : 'não definida') + '</strong></p>' +
+    '</div><button type="button" class="btn outline" data-action="payment" aria-haspopup="dialog">' +
+    icon('edit') + 'Editar informações de pagamento</button></section>';
 }
 
-function scrollToPaymentSettings() {
-  const section = $('.settings-payment');
-  if (!section) return;
-  section.scrollIntoView({block:'start'});
-  $('[name="pix"]',section).focus({preventScroll:true});
+function openPaymentSettings() {
+  const payment = {...initial.payment,...state.payment};
+  const billing = '<fieldset><legend>Endereço de cobrança</legend><div class="settings-billing-fields">' +
+    field('CEP','zip',payment.zip,'inputmode="numeric" placeholder="00000-000"') +
+    select('Estado','state',stateOptions,payment.state) + field('Cidade','city',payment.city) +
+    field('Bairro','district',payment.district) + field('Rua','street',payment.street) +
+    field('Número','number',payment.number) + '</div></fieldset>';
+  openModal('Informações de pagamento',
+    '<form id="paymentForm">' +
+    textArea('Mensagem a ser enviada com o comprovante','instructions',payment.instructions) +
+    '<div>' + field('Chave Pix (telefone) ou Copia e Cola','pix',payment.pix,'placeholder="Informe a chave Pix"') +
+    '<button type="button" class="textbtn" data-action="pix-guide" aria-controls="pixGuide" aria-expanded="false">Ver passo a passo do Pix</button>' +
+    '<p id="pixGuide" class="notice" hidden>Consulte as chaves da sua conta na área Pix do aplicativo do seu banco. Use dados fictícios nesta prévia.</p></div>' +
+    billing + '<div class="form-actions"><button class="btn primary" type="submit">Salvar alterações</button>' +
+    btn('Fechar','close') + '</div></form>');
+}
+
+function savePaymentSettings(form) {
+  const fields = values(form);
+  const payment = {...state.payment};
+  for (const key of Object.keys(initial.payment)) payment[key] = String(fields.get(key) ?? '').trim();
+  state.payment = payment;
+  $('#paymentPixStatus').textContent = payment.pix ? 'configurada' : 'não configurada';
+  $('#paymentPixHint').hidden = Boolean(payment.pix);
+  $('#paymentMessageStatus').textContent = payment.instructions ? 'definida' : 'não definida';
+  closeModal();
+  save('Informações de pagamento salvas na prévia.');
 }
 
 function publicLink() { return location.href.split('#')[0] + '#vitrine'; }
@@ -3046,7 +3086,6 @@ async function saveSettings(form) {
     next[key] = {enabled:d.has(key + 'Enabled'),title:sectionTitle(definition,d.get(key + 'Title')),photos:await updatedImages(form,key + 'Files',next[key].photos,key)};
   }
   state.settings = next;
-  state.payment = {...state.payment,...Object.fromEntries(Object.keys(initial.payment).map(key => [key,(d.get(key) ?? '').trim()]))};
   save('Configurações salvas na prévia.');
   renderSettings();
 }
@@ -3114,7 +3153,7 @@ const actions = {
   'save-order':updateOrder,
   'cancel-order':() => {draftOrder = null; renderList();},
   'remove-file':(_,button) => button.closest('[data-asset]').remove(),
-  payment:scrollToPaymentSettings
+  payment:openPaymentSettings
 };
 function moveSlide(id,step) {
   const [key,rawCount] = id.split(':');
@@ -3174,6 +3213,7 @@ document.addEventListener('submit',async (event) => {
   button.disabled = true;
   try {
     if (form.id === 'settingsForm') await saveSettings(form);
+    if (form.id === 'paymentForm') savePaymentSettings(form);
     if (form.id === 'pointForm') await savePoint(form);
   } catch(error) { toast(error.message); }
   finally { button.disabled = false; }
@@ -3324,6 +3364,7 @@ modal.addEventListener('close',() => {
   removePointDetailMap();
 });
 window.addEventListener('hashchange',() => {
+  if (modal.open && $('#paymentForm')) closeModal();
   finishPointDrag(false);
   const mode = currentMode();
   render();
