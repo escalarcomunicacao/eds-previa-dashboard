@@ -196,15 +196,24 @@
 .return-output-actions .btn { min-height:42px; }
 .return-output-actions .btn:disabled { color:#5f7087; border-color:#dce5ef; background:#eef3fa; opacity:1; cursor:default; }
 .return-output-actions .return-help { flex-basis:100%; }
-.return-history-panel { min-width:0; padding:12px 14px; border:1px solid var(--eds-border); border-radius:11px; background:#fff; }
-.return-history-panel .return-box-heading { margin-bottom:8px; }
+.return-history-panel {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:9px 11px; min-width:0;
+  padding:10px 14px; border:1px solid var(--eds-border); border-radius:11px; background:#fff;
+}
+.return-history-panel .return-box-heading { margin:0; }
 .return-history-panel .return-box-heading h2 { font-size:.95rem; }
 .return-history-panel .return-box-icon { width:31px; height:31px; }
-.return-history-list { display:grid; gap:0; list-style:none; margin:0; padding:0; max-height:270px; overflow:auto; }
-.return-history-list li { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:8px 0; }
-.return-history-list li + li { border-top:1px solid var(--eds-border); }
+.return-history-panel .btn,.return-history-list .btn,.return-saved-back { min-height:36px; padding:6px 9px; font-size:.83rem; }
+#modal:has(.return-history-view) { width:min(710px,calc(100% - 24px)); }
+.return-history-view > p { margin-bottom:10px; }
+.return-history-list { display:grid; gap:7px; list-style:none; margin:0; padding:0; }
+.return-history-list li {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0;
+  padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#f7faff;
+}
 .return-history-list li > div { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
-.return-history-list .btn { min-height:36px; padding:6px 9px; }
+.return-history-list .btn { flex:none; }
+.return-saved-back { justify-self:start; }
 #modal:has(.return-saved-view) { width:min(1020px,calc(100% - 24px)); max-height:calc(100dvh - 28px); }
 #modal:has(.return-saved-view) > .modal-header { background:#f5f9ff; padding:12px clamp(13px,2vw,23px); }
 #modal:has(.return-saved-view) > .modal-header h2 { color:var(--ink); font-size:1.2rem; }
@@ -3094,13 +3103,36 @@ function savedReturnAnswers(answers) {
     ).join('') + '</div></section>';
 }
 
+function returnHistoryIdentity(item) {
+  const figures = Object.entries(item.simulation).sort(([first],[second]) => first.localeCompare(second));
+  return JSON.stringify([item.name.trim(),item.details ?? '',figures,item.method,item.answers ?? []]);
+}
+
 function getReturnHistory() {
   try {
     const history = JSON.parse(localStorage.getItem(returnHistoryKey) || '[]');
-    return Array.isArray(history) ? history.filter(item => item?.id && typeof item.name === 'string' &&
-      typeof item.created === 'number' && Number.isFinite(item.created) && Number.isFinite(item.simulation?.price) &&
-      Array.isArray(item.method)) : [];
+    if (!Array.isArray(history)) return [];
+    const found = new Set();
+    return history.filter(item => {
+      if (!item?.id || typeof item.name !== 'string' || !Number.isFinite(item.created) ||
+          !Number.isFinite(item.simulation?.price) || !Array.isArray(item.method)) return false;
+      const identity = returnHistoryIdentity(item);
+      if (found.has(identity)) return false;
+      found.add(identity);
+      return true;
+    });
   } catch { return []; }
+}
+
+function registerReturnSimulation(snapshot) {
+  const register = () => {
+    const history = getReturnHistory();
+    const identity = returnHistoryIdentity(snapshot);
+    if (history.some(item => returnHistoryIdentity(item) === identity)) return {added:false,count:history.length};
+    localStorage.setItem(returnHistoryKey,JSON.stringify([{id:crypto.randomUUID(),...snapshot},...history]));
+    return {added:true,count:history.length+1};
+  };
+  return navigator.locks?.request ? navigator.locks.request(returnHistoryKey,register) : register();
 }
 
 function returnHistoryMarkup(history) {
@@ -3187,14 +3219,15 @@ function renderReturnCalculator() {
     '<p class="return-help">O valor é ajustado aos dias escolhidos para a simulação.</p></div></details>' +
     '<button type="button" class="btn primary return-jump" id="returnView">Ver estimativa</button>' +
     '<section class="return-history-panel" aria-labelledby="returnHistoryHeading"><div class="return-box-heading"><span class="return-box-icon">' + icon('calendar') +
-    '</span><h2 id="returnHistoryHeading">Simulações salvas</h2></div>' +
-    '<div id="returnHistoryList"></div></section></div></div></form></div>';
+    '</span><div><h2 id="returnHistoryHeading">Simulações salvas</h2><p class="return-help" id="returnHistoryCount"></p></div></div>' +
+    '<button class="btn outline" type="button" id="returnShowHistory" aria-haspopup="dialog" aria-controls="modal">Ver histórico</button>' +
+    '</section></div></div></form></div>';
 
   const form = $('#returnForm',main);
   const fields = form.elements;
   const save = $('#returnSave',main);
   const pdf = $('#returnPdf',main);
-  const historyList = $('#returnHistoryList',main);
+  const historyCount = $('#returnHistoryCount',main);
   const status = $('#returnStatus',main);
   const costStatus = $('#returnCostStatus',main);
   const resultView = $('#returnResult',main);
@@ -3203,6 +3236,7 @@ function renderReturnCalculator() {
   let customDaysDraft = '';
   let simulation;
   let method;
+  let saving = false;
   let guideStep = 0;
   const guideAnswers = {};
   const guideSteps = $('#returnGuideSteps',main);
@@ -3359,30 +3393,45 @@ function renderReturnCalculator() {
     fields.cost.closest('details').open = true;
     fields.cost.focus();
   };
-  save.onclick = () => {
+  function showHistoryCount(count) {
+    historyCount.textContent = count === 1 ? '1 simulação neste navegador' : count + ' simulações neste navegador';
+  }
+  save.onclick = async () => {
+    if (saving) return;
     const current = snapshot();
     if (!current) return;
+    saving = true;
     try {
-      const history = getReturnHistory();
-      const saved = {id:crypto.randomUUID(),...current};
-      localStorage.setItem(returnHistoryKey,JSON.stringify([saved,...history]));
-      historyList.innerHTML = returnHistoryMarkup([saved,...history]);
-      setStatus('Simulação salva neste navegador. Acesse em Simulações salvas.');
+      const {added,count} = await registerReturnSimulation(current);
+      showHistoryCount(count);
+      setStatus(added ? 'Simulação salva neste navegador. Abra Ver histórico para consultar.' : 'Esta simulação já está salva.');
     } catch {
       setStatus('O navegador não conseguiu salvar a simulação. Use Salvar como PDF para guardar uma cópia.');
-    }
+    } finally { saving = false; }
   };
   pdf.onclick = () => {
     const current = snapshot();
     if (current) void saveReturnPdf(current,pdf,status);
   };
-  historyList.onclick = event => {
-    const control = event.target.closest('[data-return-saved]');
-    if (!control) return;
-    const saved = getReturnHistory().find(item => item.id === control.dataset.returnSaved);
-    if (!saved) return;
-    openModal('Simulação salva','<div class="return-saved-view"><div class="return-saved-summary">' +
-      '<div class="return-saved-identity"><h3>' + esc(saved.name) + '</h3><p class="return-saved-date">' + icon('calendar') +
+  function openReturnHistory() {
+    const history = getReturnHistory();
+    showHistoryCount(history.length);
+    openModal('Simulações salvas','<section class="return-history-view"><p class="return-help">Histórico deste navegador</p>' +
+      returnHistoryMarkup(history) + '</section>');
+    const view = $('.return-history-view',modal);
+    view.onclick = event => {
+      const control = event.target.closest('[data-return-saved]');
+      if (control) {
+        const saved = history.find(item => item.id === control.dataset.returnSaved);
+        if (saved) openSavedReturn(saved);
+      }
+    };
+    ($('[data-return-saved]',view) ?? $('.modal-header .close',modal)).focus();
+  }
+  function openSavedReturn(saved) {
+    openModal('Simulação salva','<div class="return-saved-view"><button type="button" class="btn outline return-saved-back" id="returnSavedBack">' +
+      icon('chevron-left') + 'Voltar ao histórico</button><div class="return-saved-summary">' +
+      '<div class="return-saved-identity"><h3 tabindex="-1">' + esc(saved.name) + '</h3><p class="return-saved-date">' + icon('calendar') +
       '<time datetime="' + esc(new Date(saved.created).toISOString()) + '">' + esc(returnDate.format(saved.created)) + '</time></p>' +
       '<button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button>' +
       '<p class="return-help" id="returnSavedPdfStatus" role="status" hidden></p></div>' +
@@ -3391,10 +3440,13 @@ function renderReturnCalculator() {
       returnMethodMarkup(saved.method) + '</details>' + savedReturnAnswers(saved.answers) + '</div>');
     const savedPdf = $('#returnSavedPdf',modal);
     savedPdf.onclick = () => void saveReturnPdf(saved,savedPdf,$('#returnSavedPdfStatus',modal));
-  };
+    $('#returnSavedBack',modal).onclick = openReturnHistory;
+    $('.return-saved-identity h3',modal).focus();
+  }
+  $('#returnShowHistory',main).onclick = openReturnHistory;
   drawReturnGuide();
   updateEstimate();
-  historyList.innerHTML = returnHistoryMarkup(getReturnHistory());
+  showHistoryCount(getReturnHistory().length);
 }
 
 
