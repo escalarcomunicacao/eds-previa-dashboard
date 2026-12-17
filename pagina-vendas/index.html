@@ -94,7 +94,8 @@
 .return-calculator { max-width:1680px; margin-inline:auto; }
 .return-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin:2px 0 15px; }
 .return-header h1 { font-size:clamp(1.62rem,3vw,2.2rem); line-height:1.12; letter-spacing:-.04em; }
-.return-header p { max-width:59ch; margin-top:7px; color:var(--eds-muted); line-height:1.5; }
+.return-header > div { min-width:0; }
+.return-header p { margin-top:7px; color:var(--eds-muted); line-height:1.5; }
 .return-header .btn { flex:none; min-height:40px; }
 .return-layout { display:grid; align-items:start; grid-template-areas:"setup" "guide" "side"; gap:12px; min-width:0; }
 .return-setup { grid-area:setup; min-width:0; }
@@ -185,6 +186,12 @@
 
 #returnNameHelp { margin-top:5px; }
 .return-output .return-method { margin:0 17px 9px; padding-bottom:3px; }
+.return-guidance {
+  display:flex; gap:8px; align-items:flex-start; padding:9px 11px; border:1px solid #dbe8fa;
+  border-radius:8px; background:#f1f6fd; color:#2b4d73; font-size:.83rem; line-height:1.42;
+}
+.return-guidance .icon { flex:none; width:15px; height:15px; margin-top:2px; }
+.return-output > .return-guidance { margin:5px 15px 12px; }
 .return-output-actions { display:flex; flex-wrap:wrap; gap:8px; padding:10px 17px 16px; border-top:1px solid var(--eds-border); }
 .return-output-actions .btn { min-height:42px; }
 .return-output-actions .btn:disabled { color:#5f7087; border-color:#dce5ef; background:#eef3fa; opacity:1; cursor:default; }
@@ -292,32 +299,6 @@
 @container (min-width:560px) { .return-guide-questions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(min-width:680px) { .return-setup-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(pointer:coarse) { .return-guide-choice { min-height:44px; } }
-
-
-.return-print { display:none; }
-
-@page return-report { size:A4; margin:17mm; }
-@media print {
-  html:has(.return-print),body:has(.return-print) { background:#fff; }
-  body:has(.return-print) > :not(.return-print) { display:none!important; }
-  .return-print {
-    display:block; page:return-report; color:#162843; font:11pt/1.45 "Segoe UI",system-ui,sans-serif;
-    print-color-adjust:exact; -webkit-print-color-adjust:exact; overflow-wrap:anywhere;
-  }
-  .return-print header { padding-bottom:6mm; border-bottom:1.5pt solid #215892; break-after:avoid; }
-  .return-print header p { color:#215892; font-size:10pt; font-weight:730; }
-  .return-print header h1 { margin-top:2mm; font-size:24pt; line-height:1.15; letter-spacing:-.025em; }
-  .return-print-context { margin:6mm 0; }
-  .return-print h2 { font-size:14pt; line-height:1.25; margin-bottom:2mm; }
-  .return-print-context p { margin-top:1mm; color:#405776; }
-  .return-print .return-estimate { margin:0; padding:5mm; color:#fff; background:#203c62; break-inside:avoid; }
-  .return-print .return-estimate-amount { font-size:27pt; }
-  .return-print .return-result-meta { padding:4mm 0 0; break-inside:avoid; }
-  .return-print-method { margin-top:6mm; padding-top:4mm; border-top:1pt solid #ccd9e8; break-inside:avoid; }
-  .return-print-method ul { margin:2mm 0 0; padding-left:5mm; }
-  .return-print-method li + li { margin-top:1.2mm; }
-  .return-print-note { margin-top:5mm; color:#405776; font-size:9pt; }
-}
 
 
 .eds-list-header {
@@ -3003,6 +2984,17 @@ const returnHistoryKey = 'eds-sales-return-simulations-v1';
 const returnDate = new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short'});
 const returnMoney = cents => brl.format(cents / 100);
 const returnDuration = days => days === 1 ? '1 dia' : days + ' dias';
+const returnGuidance = 'Esta simulação é um ponto de partida. Você decide o preço final de acordo com o local, seus custos e a negociação com o anunciante.';
+
+function returnGuidanceMarkup() {
+  return '<div class="return-guidance">' + icon('map-info') + '<p>' + esc(returnGuidance) + '</p></div>';
+}
+
+function returnPriceLabel(simulation) {
+  if (simulation.manual) return 'Preço simulado';
+  return simulation.minimum === simulation.price && !simulation.margin && !(simulation.referencePrice >= simulation.price)
+    ? 'Preço para cobrir os custos' : 'Preço sugerido';
+}
 
 function returnSimulation(days,manual,cost,ads,margin,guide) {
   const monthlyCostPerAd = cost !== null && ads > 0 ? cost / ads : null;
@@ -3047,7 +3039,7 @@ function returnNumber(input,scale = 1) {
 }
 
 function returnLiveResult(simulation,showCostHint = true) {
-  const {price,days,manual,costPerAd,remainder} = simulation;
+  const {price,days,costPerAd,remainder} = simulation;
   if (price === null) return '<div class="return-estimate"><span class="return-estimate-label">Preço por anúncio</span>' +
     '<strong class="return-estimate-amount">A definir</strong><p>' +
     (days ? 'Responda às perguntas sobre o local para ver a estimativa.' : 'Escolha o período e responda às perguntas sobre o local.') + '</p></div>' +
@@ -3056,8 +3048,7 @@ function returnLiveResult(simulation,showCostHint = true) {
     ? (showCostHint ? '<p class="return-help"><button type="button" class="return-text-button" data-return-costs>Inclua os custos</button> para estimar quanto sobra de cada anúncio.</p>' : '')
     : '<dl class="return-breakdown"><div><dt>Custo por anúncio</dt><dd>' + returnMoney(costPerAd) +
       '</dd></div><div><dt>Sobra estimada por anúncio</dt><dd' + (remainder < 0 ? ' data-negative' : '') + '>' + returnMoney(remainder) + '</dd></div></dl>';
-  const label = manual ? 'Preço simulado' : simulation.minimum === price && !simulation.margin && !(simulation.referencePrice >= price) ? 'Preço para cobrir os custos' : 'Preço sugerido';
-  return '<div class="return-estimate"><span class="return-estimate-label">' + label +
+  return '<div class="return-estimate"><span class="return-estimate-label">' + returnPriceLabel(simulation) +
     '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>Por anúncio durante ' + returnDuration(days) +
     ' de veiculação</p></div><div class="return-result-meta">' + costs + '</div>';
 }
@@ -3066,11 +3057,11 @@ function returnMethodMarkup(lines) {
   return '<ul>' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>';
 }
 
-function savedReturnAnswers(answers) {
-  if (!Array.isArray(answers)) return '';
+function groupReturnAnswers(answers) {
+  if (!Array.isArray(answers)) return [];
   const remaining = new Map(answers.filter(pair => Array.isArray(pair) &&
     typeof pair[0] === 'string' && typeof pair[1] === 'string'));
-  if (!remaining.size) return '';
+  if (!remaining.size) return [];
 
   const symbols = ['screen','chart','people'];
   const groups = returnStages.map((stage,index) => {
@@ -3083,9 +3074,14 @@ function savedReturnAnswers(answers) {
     return {title:returnGuideLabels[index],symbol:symbols[index],items};
   });
   if (remaining.size) groups.push({title:'Outras respostas',symbol:'map-info',items:[...remaining]});
+  return groups.filter(group => group.items.length);
+}
 
+function savedReturnAnswers(answers) {
+  const groups = groupReturnAnswers(answers);
+  if (!groups.length) return '';
   return '<section aria-labelledby="returnSavedAnswersHeading"><h4 class="return-saved-response-header" id="returnSavedAnswersHeading">Respostas da simulação</h4>' +
-    '<div class="return-saved-groups">' + groups.filter(group => group.items.length).map(({title,symbol,items}) =>
+    '<div class="return-saved-groups">' + groups.map(({title,symbol,items}) =>
       '<section class="return-saved-group"><header class="return-saved-group-header"><span class="return-saved-group-icon">' + icon(symbol) +
       '</span><h5>' + esc(title) + '</h5></header><dl class="return-saved-answers">' + items.map(([question,answer]) =>
         '<div><dt>' + esc(question) + '</dt><dd>' + esc(answer) + '</dd></div>'
@@ -3112,27 +3108,29 @@ function returnHistoryMarkup(history) {
   ).join('') + '</ul>';
 }
 
-function buildReturnPrintReport(snapshot) {
-  const {name,created,simulation,details,method} = snapshot;
-  const report = document.createElement('section');
-  report.className = 'return-print';
-  report.innerHTML = '<header><p>Página de Vendas · AlphaSignage</p><h1>Simulação de retorno</h1></header>' +
-    '<div class="return-print-context"><h2>' + esc(name) + '</h2>' +
-    (details ? '<p>' + esc(details) + '</p>' : '') + '<p>' + esc(returnDate.format(created)) + '</p></div>' +
-    returnLiveResult(simulation,false) +
-    '<section class="return-print-method"><h2>Como o valor foi calculado</h2>' + returnMethodMarkup(method) + '</section>' +
-    '<p class="return-print-note">Estimativa para um anúncio no período informado.</p>';
-  return report;
-}
-
-function printReturnSnapshot(snapshot) {
-  $('.return-print')?.remove();
-  const report = buildReturnPrintReport(snapshot);
-  document.body.append(report);
-  const title = document.title;
-  document.title = 'Simulação de retorno - ' + snapshot.name;
-  window.addEventListener('afterprint',() => { report.remove(); document.title = title; },{once:true});
-  window.print();
+async function saveReturnPdf(snapshot,button,status) {
+  if (button.getAttribute('aria-busy') === 'true') return;
+  button.setAttribute('aria-busy','true');
+  button.textContent = 'Gerando PDF…';
+  const {simulation,created,name,details,method,answers} = snapshot;
+  const hasCost = simulation.costPerAd !== null;
+  try {
+    const {downloadReturnReport} = await import('./return-report.js');
+    downloadReturnReport({
+      name,details,method,date:returnDate.format(created),groups:groupReturnAnswers(answers),guidance:returnGuidance,
+      duration:returnDuration(simulation.days),priceLabel:returnPriceLabel(simulation),price:returnMoney(simulation.price),
+      cost:hasCost ? returnMoney(simulation.costPerAd) : null,
+      remainder:hasCost ? returnMoney(simulation.remainder) : null,
+      negative:simulation.remainder < 0
+    });
+    status.textContent = 'PDF gerado. Confira os downloads do navegador.';
+  } catch {
+    status.textContent = 'Não foi possível gerar o PDF. Tente novamente.';
+  } finally {
+    status.hidden = false;
+    button.removeAttribute('aria-busy');
+    button.textContent = 'Salvar como PDF';
+  }
 }
 
 function renderReturnCalculator() {
@@ -3161,11 +3159,11 @@ function renderReturnCalculator() {
     '<p id="returnGuideCount" role="status"></p></div><progress id="returnGuideProgress" aria-label="Perguntas respondidas"></progress></div>' +
     '<div id="returnGuideSteps"></div><div id="returnGuideBody"></div></section>' +
     '<div class="return-side"><aside class="return-output" aria-labelledby="returnEstimateHeading"><h2 id="returnEstimateHeading" tabindex="-1">Estimativa por anúncio</h2>' +
-    '<div id="returnResult" aria-live="polite" aria-atomic="true"></div>' +
+    '<div id="returnResult" aria-live="polite" aria-atomic="true"></div>' + returnGuidanceMarkup() +
     '<details class="return-method"><summary>Como o valor é calculado?' + icon('down') + '</summary><div id="returnMethod"></div></details>' +
     '<div class="return-output-actions"><button type="button" class="btn primary" id="returnSave">Salvar simulação</button>' +
     '<button type="button" class="btn outline" id="returnPdf">Salvar como PDF</button>' +
-    '<p class="return-help">Para gerar o PDF, escolha Salvar como PDF na janela de impressão.</p>' +
+    '<p class="return-help">O PDF inclui a estimativa, as respostas e como o valor foi calculado.</p>' +
     '<p class="return-help" id="returnStatus" role="status" hidden></p></div></aside>' +
     '<div class="return-controls">' +
     '<details class="return-options"><summary><span class="return-box-icon">' + icon('money') +
@@ -3371,7 +3369,7 @@ function renderReturnCalculator() {
   };
   pdf.onclick = () => {
     const current = snapshot();
-    if (current) printReturnSnapshot(current);
+    if (current) void saveReturnPdf(current,pdf,status);
   };
   historyList.onclick = event => {
     const control = event.target.closest('[data-return-saved]');
@@ -3381,11 +3379,13 @@ function renderReturnCalculator() {
     openModal('Simulação salva','<div class="return-saved-view"><div class="return-saved-summary">' +
       '<div class="return-saved-identity"><h3>' + esc(saved.name) + '</h3><p class="return-saved-date">' + icon('calendar') +
       '<time datetime="' + esc(new Date(saved.created).toISOString()) + '">' + esc(returnDate.format(saved.created)) + '</time></p>' +
-      '<button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button></div>' +
-      '<div>' + returnLiveResult(saved.simulation,false) + '</div></div>' +
+      '<button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button>' +
+      '<p class="return-help" id="returnSavedPdfStatus" role="status" hidden></p></div>' +
+      '<div>' + returnLiveResult(saved.simulation,false) + '</div></div>' + returnGuidanceMarkup() +
       '<details class="return-method return-saved-method"><summary>Como o valor foi calculado?' + icon('down') + '</summary>' +
       returnMethodMarkup(saved.method) + '</details>' + savedReturnAnswers(saved.answers) + '</div>');
-    $('#returnSavedPdf',modal).onclick = () => printReturnSnapshot(saved);
+    const savedPdf = $('#returnSavedPdf',modal);
+    savedPdf.onclick = () => void saveReturnPdf(saved,savedPdf,$('#returnSavedPdfStatus',modal));
   };
   drawReturnGuide();
   updateEstimate();
