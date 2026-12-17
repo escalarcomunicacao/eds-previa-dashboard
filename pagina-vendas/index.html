@@ -181,6 +181,13 @@
     grid-template-areas:"setup side" "guide side"; gap:12px 15px;
   }
   .return-jump { display:none; }
+  .return-layout:not(:has(.return-side details[open])) {
+    & .return-guide { align-self:stretch; }
+    & .return-side { align-self:stretch; align-content:stretch; }
+    & .return-controls { display:contents; }
+    & .return-output { display:flex; flex-direction:column; justify-content:space-between; }
+    & .return-options > summary { height:100%; }
+  }
 }
 @media(max-width:520px) {
   .return-header { flex-wrap:wrap; gap:9px; margin-bottom:15px; }
@@ -3365,8 +3372,10 @@ function renderReturnCalculator(editing = null) {
   const periodGroup = $('.return-period',form);
   const saveRequirements = $('#returnSaveRequirements',main);
   const firstPeriod = $('[name="days"]',form);
+  const optionalFigures = [fields.cost,fields.ads,fields.margin,fields.manual];
   let checkName = false;
   let checkPeriod = false;
+  let checkDraft = false;
   let estimateMarkup;
   let customPeriodActive = false;
   let customDaysDraft = '';
@@ -3485,30 +3494,42 @@ function renderReturnCalculator(editing = null) {
   function customDaysInvalid() {
     return !fields.customDays.validity.valid || (fields.customDays.value !== '' && returnNumber(fields.customDays) === null);
   }
+  function hasReturnDetails() {
+    return selectedReturnDays() > 0 ||
+      Object.values(guideAnswers).some(answer => answer !== returnUnknownAnswer) ||
+      optionalFigures.some(input => returnNumber(input,input === fields.ads ? 1 : 100) !== null);
+  }
   function updateReturnRequirements() {
     const nameMissing = !fields.siteName.value.trim();
+    const detailsMissing = !hasReturnDetails();
     const periodMissing = !selectedReturnDays();
     const invalidDays = customDaysInvalid();
     const reviewedAll = Object.keys(guideAnswers).length === returnGuideQuestions.length;
     const nameMessage = 'Informe o nome do local para salvar.';
+    const draftMessage = 'Inclua um dado da simulação, como o período ou uma resposta sobre o local, para salvar o rascunho.';
     const periodMessage = invalidDays
       ? 'Informe uma quantidade inteira de dias, a partir de 1.'
       : 'Escolha o período de veiculação para ver o preço sugerido.';
 
     checkName = checkName && nameMissing;
     checkPeriod = checkPeriod && periodMissing;
+    checkDraft = checkDraft && detailsMissing;
     showReturnMessage(nameHelp,checkName ? nameMessage : 'Informe o nome para salvar a simulação ou gerar o PDF.');
     nameHelp.classList.toggle('return-context-error',checkName);
     fields.siteName.setAttribute('aria-invalid',String(checkName));
 
     const periodError = checkPeriod || invalidDays;
     const showPeriodMessage = periodError || (periodMissing && reviewedAll);
-    showReturnMessage(periodHelp,showPeriodMessage ? periodMessage : 'Em Fixo, a veiculação é contínua e a estimativa é mensal.');
+    if (showPeriodMessage) showReturnMessage(periodHelp,periodMessage);
+    else showReturnMessage(periodHelp,checkDraft ? draftMessage : 'Em Fixo, a veiculação é contínua e a estimativa é mensal.');
     periodHelp.classList.toggle('return-context-error',periodError);
     periodGroup.setAttribute('aria-invalid',String(checkPeriod && !customPeriodActive));
     fields.customDays.setAttribute('aria-invalid',String(invalidDays || (checkPeriod && customPeriodActive)));
 
-    showReturnMessage(saveRequirements,[nameMissing ? nameMessage : '',invalidDays ? periodMessage : ''].filter(Boolean).join(' '));
+    const saveMessage = nameMissing && detailsMissing
+      ? 'Informe o nome do local e inclua pelo menos um dado da simulação para salvar.'
+      : nameMissing ? nameMessage : detailsMissing ? draftMessage : '';
+    showReturnMessage(saveRequirements,[saveMessage,invalidDays ? periodMessage : ''].filter(Boolean).join(' '));
     const guideRequirements = $('#returnGuideRequirements',main);
     if (guideRequirements) {
       showReturnMessage(guideRequirements,reviewedAll
@@ -3536,7 +3557,7 @@ function renderReturnCalculator(editing = null) {
     }
     $('#returnMethod',main).innerHTML = returnMethodMarkup(method);
     const incompleteCosts = (fields.cost.value || fields.ads.value || fields.margin.value) && (cost === null || ads === null);
-    const invalidFigures = [fields.cost,fields.ads,fields.margin,fields.manual].some(input => !input.validity.valid);
+    const invalidFigures = optionalFigures.some(input => !input.validity.valid);
     costStatus.hidden = !incompleteCosts;
     costStatus.textContent = incompleteCosts ? 'Preencha o custo mensal e o número de anúncios pagos para calcular a sobra.' : '';
     save.textContent = editing ? 'Salvar alterações' : simulation.price === null ? 'Salvar rascunho' : 'Salvar simulação';
@@ -3546,10 +3567,13 @@ function renderReturnCalculator(editing = null) {
   }
   function snapshot() {
     const name = fields.siteName.value.trim();
-    if (!name || customDaysInvalid()) {
+    const invalidDays = customDaysInvalid();
+    if (!name || invalidDays || !hasReturnDetails()) {
       checkName = !name;
+      checkDraft = !hasReturnDetails();
       updateReturnRequirements();
-      (checkName ? fields.siteName : fields.customDays).focus();
+      const detailField = invalidDays || customPeriodActive ? fields.customDays : firstPeriod;
+      (checkName ? fields.siteName : detailField).focus();
       return null;
     }
     const {customDays,cost,ads,margin,manual} = fields;
