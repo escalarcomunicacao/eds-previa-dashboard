@@ -329,6 +329,14 @@
 .return-guide-unknown:has(:checked) { color:#134c8a; font-weight:700; }
 .return-editing { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; margin-bottom:9px; }
 .return-saved-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.return-saved-actions .return-delete-button { color:#a02b3b; border-color:#e6c7cd; }
+.return-saved-actions .return-delete-button:hover { background:#fff2f4; }
+#modal:has(.return-delete-confirmation) { width:min(480px,calc(100% - 24px)); }
+.return-delete-confirmation p { overflow-wrap:anywhere; }
+.return-delete-confirmation [role=alert] { margin-top:8px; color:#a02b3b; font-size:.84rem; }
+.return-delete-confirmation .return-delete-confirm { color:#fff; background:#a02b3b; border-color:#a02b3b; }
+.return-delete-confirmation .return-delete-confirm:hover { background:#852332; }
+.return-history-view .return-history-notice { padding:7px 9px; border-radius:6px; background:#edf5ff; color:#24496e; }
 #returnEstimateHeading { scroll-margin-top:12px; }
 @media(pointer:coarse) { .return-guide-unknown { min-height:38px; } }
 .return-side { grid-area:side; min-width:0; display:grid; align-content:start; gap:10px; }
@@ -3172,20 +3180,47 @@ function returnHistoryIdentity(item) {
   return JSON.stringify([item.name.trim(),item.details ?? '',figures,item.method,item.answers ?? [],returnStoredInputs(item)]);
 }
 
+function readReturnHistory() {
+  const history = JSON.parse(localStorage.getItem(returnHistoryKey) || '[]');
+  return Array.isArray(history) ? history : [];
+}
+
+function isReturnHistoryItem(item) {
+  return !!item?.id && typeof item.name === 'string' && Number.isFinite(item.created) &&
+    (item.simulation?.price === null || Number.isFinite(item.simulation?.price)) && Array.isArray(item.method);
+}
+
 function getReturnHistory() {
   try {
-    const history = JSON.parse(localStorage.getItem(returnHistoryKey) || '[]');
-    if (!Array.isArray(history)) return [];
     const found = new Set();
-    return history.filter(item => {
-      if (!item?.id || typeof item.name !== 'string' || !Number.isFinite(item.created) ||
-          (item.simulation?.price !== null && !Number.isFinite(item.simulation?.price)) || !Array.isArray(item.method)) return false;
+    return readReturnHistory().filter(item => {
+      if (!isReturnHistoryItem(item)) return false;
       const identity = returnHistoryIdentity(item);
       if (found.has(identity)) return false;
       found.add(identity);
       return true;
     });
   } catch { return []; }
+}
+
+function withReturnHistoryLock(action) {
+  return navigator.locks?.request ? navigator.locks.request(returnHistoryKey,action) : action();
+}
+
+function deleteReturnSimulation(saved) {
+  return withReturnHistoryLock(() => {
+    const history = readReturnHistory();
+    const current = history.find(item => item?.id === saved.id);
+    if (!current) return 'missing';
+    if (!isReturnHistoryItem(current) || (current.updated ?? current.created) !== (saved.updated ?? saved.created) ||
+        returnHistoryIdentity(current) !== returnHistoryIdentity(saved)) return 'conflict';
+
+    const identity = returnHistoryIdentity(current);
+    const remaining = history.filter(item => item?.id !== current.id &&
+      (!isReturnHistoryItem(item) || returnHistoryIdentity(item) !== identity));
+    localStorage.setItem(returnHistoryKey,JSON.stringify(remaining));
+    return 'deleted';
+  });
 }
 
 function registerReturnSimulation(snapshot,editing) {
@@ -3207,7 +3242,7 @@ function registerReturnSimulation(snapshot,editing) {
     localStorage.setItem(returnHistoryKey,JSON.stringify(next));
     return {state:previous ? 'updated' : 'added',count:next.length,saved};
   };
-  return navigator.locks?.request ? navigator.locks.request(returnHistoryKey,register) : register();
+  return withReturnHistoryLock(register);
 }
 
 function returnHistoryMarkup(history) {
@@ -3535,10 +3570,11 @@ function renderReturnCalculator(editing = null) {
     const current = snapshot();
     if (current) void saveReturnPdf(current,pdf,status);
   };
-  function openReturnHistory() {
+  function openReturnHistory(message = '') {
     const history = getReturnHistory();
     showHistoryCount(history.length);
     openModal('Simulações salvas','<section class="return-history-view"><p class="return-help">Histórico deste navegador</p>' +
+      (message ? '<p class="return-help return-history-notice" role="status" tabindex="-1">' + esc(message) + '</p>' : '') +
       returnHistoryMarkup(history) + '</section>');
     const view = $('.return-history-view',modal);
     view.onclick = event => {
@@ -3549,7 +3585,42 @@ function renderReturnCalculator(editing = null) {
       if (control.hasAttribute('data-return-edit')) editSavedReturn(saved);
       else openSavedReturn(saved);
     };
-    ($('[data-return-saved]',view) ?? $('.modal-header .close',modal)).focus();
+    ($('.return-history-notice',view) ?? $('[data-return-saved]',view) ?? $('.modal-header .close',modal)).focus();
+  }
+  function confirmReturnDeletion(saved) {
+    openModal('Excluir simulação?','<section class="return-delete-confirmation"><p>Excluir <strong>' + esc(saved.name) +
+      '</strong> do histórico deste navegador?</p><p class="return-help">Esta ação é permanente.</p>' +
+      '<p role="alert" id="returnDeleteError" hidden></p><div class="form-actions">' +
+      '<button type="button" class="btn outline" id="returnDeleteCancel">Cancelar</button>' +
+      '<button type="button" class="btn return-delete-confirm" id="returnDeleteConfirm">Excluir simulação</button></div></section>');
+    const cancel = $('#returnDeleteCancel',modal);
+    const confirm = $('#returnDeleteConfirm',modal);
+    cancel.onclick = () => openSavedReturn(saved);
+    cancel.focus();
+    confirm.onclick = async () => {
+      if (confirm.disabled) return;
+      confirm.disabled = cancel.disabled = true;
+      try {
+        const state = await deleteReturnSimulation(saved);
+        if (state === 'conflict') {
+          openReturnHistory('A simulação mudou. Abra a versão atualizada para excluí-la.');
+          return;
+        }
+        if (editing?.id === saved.id) {
+          editing = null;
+          $('.return-editing',main)?.remove();
+          updateEstimate();
+        }
+        openReturnHistory(state === 'deleted' ? 'Simulação excluída.' : 'Esta simulação já foi excluída.');
+      } catch {
+        const error = $('#returnDeleteError',modal);
+        if (error) {
+          error.textContent = 'Não foi possível excluir a simulação. Tente novamente.';
+          error.hidden = false;
+        }
+        confirm.disabled = cancel.disabled = false;
+      }
+    };
   }
   function editSavedReturn(saved) {
     closeModal();
@@ -3563,7 +3634,8 @@ function renderReturnCalculator(editing = null) {
       '<div class="return-saved-identity"><h3 tabindex="-1">' + esc(saved.name) + '</h3><p class="return-saved-date">' + icon('calendar') +
       '<time datetime="' + esc(new Date(savedTime).toISOString()) + '">' + esc(returnDate.format(savedTime)) + '</time></p>' +
       '<div class="return-saved-actions"><button type="button" class="btn primary" id="returnSavedEdit">Editar simulação</button>' +
-      (hasPrice ? '<button type="button" class="btn outline" id="returnSavedPdf">Salvar como PDF</button>' : '') + '</div>' +
+      (hasPrice ? '<button type="button" class="btn outline" id="returnSavedPdf">Salvar como PDF</button>' : '') +
+      '<button type="button" class="btn outline return-delete-button" id="returnSavedDelete">Excluir simulação</button></div>' +
       '<p class="return-help" id="returnSavedPdfStatus" role="status" hidden></p></div>' +
       '<div>' + returnLiveResult(saved.simulation,false) + '</div></div>' + returnGuidanceMarkup() +
       '<details class="return-method return-saved-method"><summary>Como o valor foi calculado?' + icon('down') + '</summary>' +
@@ -3571,10 +3643,11 @@ function renderReturnCalculator(editing = null) {
     const savedPdf = $('#returnSavedPdf',modal);
     if (savedPdf) savedPdf.onclick = () => void saveReturnPdf(saved,savedPdf,$('#returnSavedPdfStatus',modal));
     $('#returnSavedEdit',modal).onclick = () => editSavedReturn(saved);
-    $('#returnSavedBack',modal).onclick = openReturnHistory;
+    $('#returnSavedDelete',modal).onclick = () => confirmReturnDeletion(saved);
+    $('#returnSavedBack',modal).onclick = () => openReturnHistory();
     $('.return-saved-identity h3',modal).focus();
   }
-  $('#returnShowHistory',main).onclick = openReturnHistory;
+  $('#returnShowHistory',main).onclick = () => openReturnHistory();
   if (editing) {
     const inputs = returnStoredInputs(editing);
     fields.siteName.value = editing.name;
