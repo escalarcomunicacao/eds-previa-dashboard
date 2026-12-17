@@ -2927,7 +2927,7 @@ const returnStages = [
     ['fluxo','Como é o fluxo?',[['Concentrado em horários de pico',50],['Constante',150]]]
   ]},
   {title:'Perfil e comportamento do público',questions:[
-    ['idade','Faixa etária média do público',[['Menos de 18 anos',50],['18 a 35 anos',100],['36 anos ou mais',200]]],
+    ['idade','Faixa etária média do público',[['Menos de 18 anos',50],['18 a 35 anos',100],['36 anos ou mais',200],['Idades variadas',null]]],
     ['genero','Gênero do público',[['Feminino',50],['Masculino',50],['Misto',100]]],
     ['classeSoc','Classe social do público',[['Baixa',50],['Média',100],['Alta',200]]],
     ['crianca','O público frequenta o local com crianças?',[['Sim',100],['Não',25]]],
@@ -2944,7 +2944,7 @@ function calculateReturn(values) {
   const screens=values.quantTvs;
   const screenFactor={50:130,150:150,200:200}[screens];
   const audiencePerScreen=screens===values.fluxoPess&&screenFactor?screens*screenFactor:weighted(screens);
-  const flow=average(...[values.fluxo,values.idade,values.genero,values.classeSoc,values.crianca].map(weighted),audiencePerScreen*2);
+  const flow=average(...[values.fluxo,values.idade,values.genero,values.classeSoc,values.crianca].filter(value=>value!==null).map(weighted),audiencePerScreen*2);
   return {local,equipment,flow,total:local+equipment+flow};
 }
 
