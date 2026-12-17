@@ -72,8 +72,8 @@ export function createReturnReport(model) {
   box(page.margin,y,contentWidth,28,{fill:theme.accent,stroke:'#c9def8'});
   text(model.priceLabel,page.margin+6,y+4.5,{size:10,color:theme.blue,bold:true});
   text(model.price,page.margin+6,y+11.2,{size:25,bold:true});
-  text('Por anúncio',page.width-page.margin-6,y+8,{size:10,color:theme.muted,align:'right'});
-  text(model.duration+' de veiculação',page.width-page.margin-6,y+15.5,{size:12,bold:true,align:'right'});
+  text(model.fixed ? 'Por anúncio por mês' : 'Por anúncio',page.width-page.margin-6,y+8,{size:10,color:theme.muted,align:'right'});
+  text(model.fixed ? 'Veiculação contínua' : model.duration+' de veiculação',page.width-page.margin-6,y+15.5,{size:12,bold:true,align:'right'});
   y += 33;
 
   if (model.cost !== null) {
