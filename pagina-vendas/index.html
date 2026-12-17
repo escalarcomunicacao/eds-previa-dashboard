@@ -194,9 +194,49 @@
 .return-history-list li + li { border-top:1px solid var(--eds-border); }
 .return-history-list li > div { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
 .return-history-list .btn { min-height:36px; padding:6px 9px; }
-.return-saved-view h3 { overflow-wrap:anywhere; }
-.return-saved-view > .return-help { margin:3px 0 11px; }
+#modal:has(.return-saved-view) { width:min(1020px,calc(100% - 24px)); max-height:calc(100dvh - 28px); }
+#modal:has(.return-saved-view) > .modal-header { background:#f5f9ff; padding:12px clamp(13px,2vw,23px); }
+#modal:has(.return-saved-view) > .modal-header h2 { color:var(--ink); font-size:1.2rem; }
+#modal:has(.return-saved-view) > #modalBody { padding:clamp(12px,2vw,22px); background:#f4f7fc; }
+.return-saved-view { container-type:inline-size; display:grid; gap:14px; min-width:0; color:var(--ink); }
+.return-saved-summary {
+  display:grid; align-items:center; gap:13px; padding:clamp(12px,2vw,19px);
+  border:1px solid var(--line); border-radius:12px; background:white;
+}
+.return-saved-identity { display:grid; justify-items:start; gap:7px; min-width:0; }
+.return-saved-identity h3 { max-width:100%; overflow-wrap:anywhere; font-size:clamp(1.2rem,3vw,1.75rem); line-height:1.16; letter-spacing:-.025em; }
+.return-saved-date { display:flex; align-items:center; gap:5px; color:var(--muted); font-size:.83rem; }
+.return-saved-date .icon { flex:none; width:14px; height:14px; }
+.return-saved-identity .btn { min-height:38px; margin-top:3px; padding:6px 10px; font-size:.84rem; }
 .return-saved-view .return-estimate { margin-inline:0; }
+.return-saved-view .return-estimate-amount { font-size:clamp(1.65rem,3.4vw,2.35rem); }
+.return-saved-view .return-result-meta { padding:9px 3px 0; }
+.return-saved-view .return-result-meta:empty { display:none; }
+.return-saved-view .return-breakdown dt { color:var(--muted); }
+.return-saved-method { margin:0; padding:7px 13px; border:1px solid var(--line); border-radius:9px; background:white; }
+.return-saved-method[open] { padding-bottom:13px; }
+.return-saved-method ul { color:var(--muted); }
+.return-saved-response-header { margin:0 0 8px; font-size:1.06rem; line-height:1.25; }
+.return-saved-groups { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+.return-saved-group { min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:white; }
+.return-saved-group-header { display:flex; align-items:center; gap:7px; padding-bottom:8px; border-bottom:1px solid #dfe8f4; }
+.return-saved-group-header h5 { margin:0; font-size:.92rem; line-height:1.25; }
+.return-saved-group-icon { display:grid; flex:none; place-items:center; width:30px; height:30px; border-radius:7px; background:#eaf3ff; color:#185da6; }
+.return-saved-group-icon .icon { width:16px; height:16px; }
+.return-saved-answers { margin:0; }
+.return-saved-answers div { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:3px 8px; padding:7px 0; }
+.return-saved-answers div + div { border-top:1px solid #edf2f8; }
+.return-saved-answers div:last-child { padding-bottom:0; }
+.return-saved-answers dt,.return-saved-answers dd { margin:0; overflow-wrap:anywhere; font-size:.82rem; line-height:1.3; }
+.return-saved-answers dt { color:var(--muted); }
+.return-saved-answers dd { color:var(--ink); font-weight:730; }
+@container (min-width:610px) {
+  .return-saved-summary { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+}
+@container (min-width:710px) {
+  .return-saved-groups { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .return-saved-answers div { grid-template-columns:minmax(0,1fr); gap:2px; }
+}
 .return-setup-fields { display:grid; align-items:start; gap:12px; }
 .return-setup-fields .return-period { margin:0; }
 .return-guide { grid-area:guide; min-width:0; container-type:inline-size; padding:clamp(12px,1.4vw,19px); }
@@ -249,10 +289,6 @@
 .return-guide-actions .btn { min-height:37px; padding:5px 10px; font-size:.81rem; }
 .return-guide-feedback { margin-top:7px; }
 .return-side { grid-area:side; min-width:0; display:grid; align-content:start; gap:10px; }
-.return-saved-answers { display:grid; gap:5px; }
-.return-saved-answers div { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:8px; color:var(--eds-muted); }
-.return-saved-answers dt,.return-saved-answers dd { margin:0; overflow-wrap:anywhere; }
-.return-saved-answers dd { color:var(--eds-ink); font-weight:680; }
 @container (min-width:560px) { .return-guide-questions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(min-width:680px) { .return-setup-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(pointer:coarse) { .return-guide-choice { min-height:44px; } }
@@ -3031,10 +3067,30 @@ function returnMethodMarkup(lines) {
 }
 
 function savedReturnAnswers(answers) {
-  if (!Array.isArray(answers) || !answers.length) return '';
-  const items = answers.map(([question,answer]) => '<div><dt>' + esc(question) + '</dt><dd>' + esc(answer) + '</dd></div>');
-  return '<details class="return-method"><summary>Respostas sobre o local' + icon('down') +
-    '</summary><dl class="return-saved-answers">' + items.join('') + '</dl></details>';
+  if (!Array.isArray(answers)) return '';
+  const remaining = new Map(answers.filter(pair => Array.isArray(pair) &&
+    typeof pair[0] === 'string' && typeof pair[1] === 'string'));
+  if (!remaining.size) return '';
+
+  const symbols = ['screen','chart','people'];
+  const groups = returnStages.map((stage,index) => {
+    const items = [];
+    for (const [,question] of stage.questions) {
+      if (!remaining.has(question)) continue;
+      items.push([question,remaining.get(question)]);
+      remaining.delete(question);
+    }
+    return {title:returnGuideLabels[index],symbol:symbols[index],items};
+  });
+  if (remaining.size) groups.push({title:'Outras respostas',symbol:'map-info',items:[...remaining]});
+
+  return '<section aria-labelledby="returnSavedAnswersHeading"><h4 class="return-saved-response-header" id="returnSavedAnswersHeading">Respostas da simulação</h4>' +
+    '<div class="return-saved-groups">' + groups.filter(group => group.items.length).map(({title,symbol,items}) =>
+      '<section class="return-saved-group"><header class="return-saved-group-header"><span class="return-saved-group-icon">' + icon(symbol) +
+      '</span><h5>' + esc(title) + '</h5></header><dl class="return-saved-answers">' + items.map(([question,answer]) =>
+        '<div><dt>' + esc(question) + '</dt><dd>' + esc(answer) + '</dd></div>'
+      ).join('') + '</dl></section>'
+    ).join('') + '</div></section>';
 }
 
 function getReturnHistory() {
@@ -3322,10 +3378,13 @@ function renderReturnCalculator() {
     if (!control) return;
     const saved = getReturnHistory().find(item => item.id === control.dataset.returnSaved);
     if (!saved) return;
-    openModal('Simulação salva','<div class="return-saved-view"><h3>' + esc(saved.name) + '</h3><p class="return-help">' +
-      esc(returnDate.format(saved.created)) + '</p>' + returnLiveResult(saved.simulation,false) +
-      '<details class="return-method"><summary>Como o valor foi calculado?' + icon('down') + '</summary>' +
-      returnMethodMarkup(saved.method) + '</details>' + savedReturnAnswers(saved.answers) + '<div class="form-actions"><button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button></div></div>');
+    openModal('Simulação salva','<div class="return-saved-view"><div class="return-saved-summary">' +
+      '<div class="return-saved-identity"><h3>' + esc(saved.name) + '</h3><p class="return-saved-date">' + icon('calendar') +
+      '<time datetime="' + esc(new Date(saved.created).toISOString()) + '">' + esc(returnDate.format(saved.created)) + '</time></p>' +
+      '<button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button></div>' +
+      '<div>' + returnLiveResult(saved.simulation,false) + '</div></div>' +
+      '<details class="return-method return-saved-method"><summary>Como o valor foi calculado?' + icon('down') + '</summary>' +
+      returnMethodMarkup(saved.method) + '</details>' + savedReturnAnswers(saved.answers) + '</div>');
     $('#returnSavedPdf',modal).onclick = () => printReturnSnapshot(saved);
   };
   drawReturnGuide();
