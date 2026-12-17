@@ -92,7 +92,7 @@
 .eds-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .eds-page-actions { justify-content: flex-end; }
 .return-calculator { max-width:1680px; margin-inline:auto; }
-.return-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin:2px 0 15px; }
+.return-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin:2px 0 13px; }
 .return-header h1 { font-size:clamp(1.62rem,3vw,2.2rem); line-height:1.12; letter-spacing:-.04em; }
 .return-header > div { min-width:0; }
 .return-header p { margin-top:7px; color:var(--eds-muted); line-height:1.5; }
@@ -153,12 +153,12 @@
 .return-options-body { display:grid; gap:12px; margin:0 14px; padding:13px 0 16px; border-top:1px solid var(--eds-border); }
 .return-cost-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .return-output { min-width:0; overflow-wrap:anywhere; border:1px solid var(--eds-border); border-radius:14px; background:#fff; box-shadow:0 5px 18px #2544640d; }
-.return-output > h2 { padding:16px 18px 13px; }
+.return-output > h2 { padding:13px 17px 11px; }
 .return-estimate { display:grid; min-width:0; gap:4px; padding:19px clamp(13px,2vw,21px); margin:0 7px; border-radius:9px; color:#fff; background:linear-gradient(145deg,#1b3253,#214b7b); }
 .return-estimate-label { font-size:.88rem; font-weight:700; color:#dceaff; }
 .return-estimate-amount { font-size:clamp(1.7rem,3.7vw,2.65rem); line-height:1.12; letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
 .return-estimate p { color:#e1efff; font-size:.84rem; line-height:1.45; }
-.return-result-meta { padding:13px 17px 16px; }
+.return-result-meta { padding:9px 17px 11px; }
 .return-breakdown { display:grid; gap:8px; margin:0; }
 .return-breakdown div { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; }
 .return-breakdown dt { color:var(--eds-muted); font-size:.85rem; }
@@ -196,7 +196,11 @@
 .return-output-actions .btn { min-height:42px; }
 .return-output-actions .btn:disabled { color:#5f7087; border-color:#dce5ef; background:#eef3fa; opacity:1; cursor:default; }
 .return-output-actions .return-help { flex-basis:100%; }
-.return-history-list { display:grid; gap:0; list-style:none; margin:0; padding:0; }
+.return-history-panel { min-width:0; padding:12px 14px; border:1px solid var(--eds-border); border-radius:11px; background:#fff; }
+.return-history-panel .return-box-heading { margin-bottom:8px; }
+.return-history-panel .return-box-heading h2 { font-size:.95rem; }
+.return-history-panel .return-box-icon { width:31px; height:31px; }
+.return-history-list { display:grid; gap:0; list-style:none; margin:0; padding:0; max-height:270px; overflow:auto; }
 .return-history-list li { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:8px 0; }
 .return-history-list li + li { border-top:1px solid var(--eds-border); }
 .return-history-list li > div { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
@@ -279,6 +283,7 @@
 .return-guide-step[aria-current=step] .return-guide-step-status { color:#174e89; font-weight:700; }
 .return-guide-step-title { margin:0 0 8px; font-size:1rem; letter-spacing:-.015em; }
 .return-guide-questions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.return-guide-question:last-child:nth-child(odd) { grid-column:1/-1; }
 .return-guide-question { padding:8px 10px; min-width:0; border:1px solid var(--eds-border); border-radius:8px; background:#f6f9fd; }
 .return-guide-question fieldset { margin:0; padding:0; min-width:0; border:0; }
 .return-guide-question legend { padding:0; margin-bottom:5px; color:var(--eds-ink); font-size:.84rem; font-weight:720; }
@@ -3181,9 +3186,9 @@ function renderReturnCalculator() {
     '<input name="manual" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 250,00"></label>' +
     '<p class="return-help">O valor é ajustado aos dias escolhidos para a simulação.</p></div></details>' +
     '<button type="button" class="btn primary return-jump" id="returnView">Ver estimativa</button>' +
-    '<details class="return-options" id="returnHistory"><summary><span class="return-box-icon">' + icon('calendar') +
-    '</span><span><strong>Simulações salvas</strong><small class="return-help">Consultas guardadas neste navegador.</small></span>' + icon('down') + '</summary>' +
-    '<div class="return-options-body" id="returnHistoryList"></div></details></div></div></form></div>';
+    '<section class="return-history-panel" aria-labelledby="returnHistoryHeading"><div class="return-box-heading"><span class="return-box-icon">' + icon('calendar') +
+    '</span><h2 id="returnHistoryHeading">Simulações salvas</h2></div>' +
+    '<div id="returnHistoryList"></div></section></div></div></form></div>';
 
   const form = $('#returnForm',main);
   const fields = form.elements;
