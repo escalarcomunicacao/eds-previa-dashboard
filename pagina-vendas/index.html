@@ -306,6 +306,11 @@
   .return-guide-choices { flex-wrap:nowrap; gap:4px; }
   .return-guide-choices .return-guide-choice { padding-inline:4px; gap:4px; }
 }
+.return-size-compact { display:none; }
+@container screen-size (335px <= width < 410px) {
+  .return-size-full { display:none; }
+  .return-size-compact { display:inline; }
+}
 .return-guide-choice {
   display:flex; align-items:center; gap:5px; min-height:33px; padding:4px 7px; border:1px solid #c8d9ed;
   border-radius:7px; background:white; font-size:.79rem; font-weight:625; cursor:pointer;
@@ -3281,10 +3286,16 @@ function renderReturnCalculator() {
     guideBody.innerHTML = '<h3 class="return-guide-step-title" id="returnGuideStepTitle" tabindex="-1">' + esc(stage.title) + '</h3>' +
       '<div class="return-guide-questions">' + stage.questions.map(([key,label,choices]) =>
         '<div class="return-guide-question"><fieldset><legend>' + esc(label) + '</legend><div class="return-guide-choices">' +
-        choices.map(([choice],index) =>
-          '<label class="return-guide-choice"><input type="radio" name="return-guide-' + key + '" data-return-question="' + key +
-          '" value="' + index + '"' + (guideAnswers[key] === index ? ' checked' : '') + '><span>' + esc(choice) + '</span></label>'
-        ).join('') + '</div></fieldset></div>'
+        choices.map(([choice],index) => {
+          const isSize = key === 'tamMonitor';
+          const labelText = isSize
+            ? '<span class="return-size-full" aria-hidden="true">' + esc(choice) + '</span>' +
+              '<span class="return-size-compact" aria-hidden="true">' + esc(choice.replace(' polegadas','″')) + '</span>'
+            : '<span>' + esc(choice) + '</span>';
+          return '<label class="return-guide-choice"><input type="radio" name="return-guide-' + key + '" data-return-question="' + key +
+            '" value="' + index + '"' + (guideAnswers[key] === index ? ' checked' : '') +
+            (isSize ? ' aria-label="' + esc(choice) + '"' : '') + '>' + labelText + '</label>';
+        }).join('') + '</div></fieldset></div>'
       ).join('') + '</div><p class="return-help return-guide-feedback" id="returnGuideFeedback" role="status" hidden></p>' +
       '<div class="return-guide-actions">' +
       (guideStep > 0 ? '<button type="button" class="btn outline" data-return-guide-action="back">Voltar</button>' : '') +
