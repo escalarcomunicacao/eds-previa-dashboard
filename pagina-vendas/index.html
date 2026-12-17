@@ -114,7 +114,7 @@
 .return-period { min-width:0; border:0; padding:0; margin:17px 0 0; }
 .return-period legend { padding:0; margin-bottom:6px; }
 .return-period-content { container-type:inline-size; }
-.return-period-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.return-period-options { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
 .return-custom-period { display:block; position:relative; min-width:0; }
 .return-custom-period input {
   display:block; width:100%; min-width:0; min-height:45px; padding:5px; appearance:textfield;
@@ -131,7 +131,11 @@
 }
 .return-custom-period input:focus::placeholder { color:transparent; }
 .return-custom-period input:is(:focus,:not(:placeholder-shown)) + span { visibility:visible; }
-@container (min-width:385px) { .return-period-options { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@container (width < 385px) {
+  .return-period-options { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .return-period-options > * { grid-column:span 2; }
+  .return-period-options > :nth-child(n+4) { grid-column:span 3; }
+}
 .return-period-choice {
   display:flex; align-items:center; justify-content:center; gap:5px; min-height:45px; padding:5px 4px;
   border:1px solid #c8d9ed; border-radius:8px; background:#fff; cursor:pointer; text-align:center;
@@ -311,7 +315,7 @@
 .return-guide-feedback { margin-top:7px; }
 .return-side { grid-area:side; min-width:0; display:grid; align-content:start; gap:10px; }
 @container (min-width:560px) { .return-guide-questions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media(min-width:680px) { .return-setup-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(min-width:680px) { .return-setup-fields { grid-template-columns:minmax(0,32%) minmax(0,1fr); } }
 @media(pointer:coarse) { .return-guide-choice { min-height:44px; } }
 
 
@@ -3010,7 +3014,7 @@ function returnPriceLabel(simulation) {
     ? 'Preço para cobrir os custos' : 'Preço sugerido';
 }
 
-function returnSimulation(days,manual,cost,ads,margin,guide) {
+function returnSimulation(days,manual,cost,ads,margin,guide,fixed = false) {
   const monthlyCostPerAd = cost !== null && ads > 0 ? cost / ads : null;
   const exactCost = monthlyCostPerAd === null || !days ? null : monthlyCostPerAd * days / 30;
   const costPerAd = exactCost === null ? null : Math.round(exactCost);
@@ -3020,24 +3024,28 @@ function returnSimulation(days,manual,cost,ads,margin,guide) {
   const suggestion = referencePrice === null ? minimum : Math.max(referencePrice,minimum ?? 0);
   const price = manualPrice ?? suggestion;
   return {
-    days, price, costPerAd, minimum, referencePrice, guide,
+    days, ...(fixed ? {fixed:true} : {}), price, costPerAd, minimum, referencePrice, guide,
     remainder:price === null || costPerAd === null ? null : price - costPerAd,
     manual:manualPrice !== null, cost, ads, margin
   };
 }
 
 function returnMethod(simulation) {
-  const {days,price,minimum,manual,cost,ads,margin,referencePrice,guide} = simulation;
+  const {days,price,minimum,manual,cost,ads,margin,referencePrice,guide,fixed} = simulation;
   if (!days) return ['Escolha o período da campanha para calcular a estimativa.'];
   const lines = [];
-  if (manual) lines.push('O preço informado por você foi ajustado de 30 dias para ' + returnDuration(days) + '.');
+  if (manual) lines.push(fixed
+    ? 'O preço informado por você é o valor mensal por anúncio.'
+    : 'O preço informado por você foi ajustado de 30 dias para ' + returnDuration(days) + '.');
   if (guide) {
-    lines.push('As respostas sobre local, telas e público indicam ' + returnMoney(guide.total) +
-      ' em 30 dias. Para ' + returnDuration(days) + ', a referência é ' + returnMoney(referencePrice) + ' por anúncio.');
+    lines.push(fixed
+      ? 'As respostas sobre local, telas e público indicam ' + returnMoney(guide.total) + ' por anúncio a cada mês.'
+      : 'As respostas sobre local, telas e público indicam ' + returnMoney(guide.total) +
+        ' em 30 dias. Para ' + returnDuration(days) + ', a referência é ' + returnMoney(referencePrice) + ' por anúncio.');
   }
   if (simulation.costPerAd !== null) {
     lines.push('O custo por anúncio vem de ' + returnMoney(cost) + ' por mês ÷ ' + ads +
-      (ads === 1 ? ' anúncio pago' : ' anúncios pagos') + ', proporcional aos dias escolhidos.');
+      (ads === 1 ? ' anúncio pago' : ' anúncios pagos') + (fixed ? '.' : ', proporcional aos dias escolhidos.'));
     if (minimum !== null) lines.push(margin > 0
       ? 'Para a margem de ' + new Intl.NumberFormat('pt-BR').format(margin / 100) + '%, o preço mínimo calculado é ' + returnMoney(minimum) + '.'
       : 'O valor mínimo para cobrir o custo por anúncio é ' + returnMoney(minimum) + '.');
@@ -3063,8 +3071,9 @@ function returnLiveResult(simulation,showCostHint = true) {
     : '<dl class="return-breakdown"><div><dt>Custo por anúncio</dt><dd>' + returnMoney(costPerAd) +
       '</dd></div><div><dt>Sobra estimada por anúncio</dt><dd' + (remainder < 0 ? ' data-negative' : '') + '>' + returnMoney(remainder) + '</dd></div></dl>';
   return '<div class="return-estimate"><span class="return-estimate-label">' + returnPriceLabel(simulation) +
-    '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>Por anúncio durante ' + returnDuration(days) +
-    ' de veiculação</p></div><div class="return-result-meta">' + costs + '</div>';
+    '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>' +
+    (simulation.fixed ? 'Por anúncio por mês · Veiculação contínua' : 'Por anúncio durante ' + returnDuration(days) + ' de veiculação') +
+    '</p></div><div class="return-result-meta">' + costs + '</div>';
 }
 
 function returnMethodMarkup(lines) {
@@ -3139,7 +3148,8 @@ function returnHistoryMarkup(history) {
   if (!history.length) return '<p class="return-help">As simulações salvas neste navegador aparecem aqui.</p>';
   return '<ul class="return-history-list">' + history.map(item =>
     '<li><div><strong>' + esc(item.name) + '</strong><small class="return-help">' + returnDate.format(item.created) +
-    ' · ' + returnDuration(item.simulation.days) + ' · ' + returnMoney(item.simulation.price) + '</small></div>' +
+    ' · ' + (item.simulation.fixed ? 'Fixo (mensal)' : returnDuration(item.simulation.days)) +
+    ' · ' + returnMoney(item.simulation.price) + '</small></div>' +
     '<button type="button" class="btn outline" data-return-saved="' + esc(item.id) + '" aria-label="Abrir simulação de ' +
     esc(item.name) + '">Abrir</button></li>'
   ).join('') + '</ul>';
@@ -3152,10 +3162,10 @@ async function saveReturnPdf(snapshot,button,status) {
   const {simulation,created,name,details,method,answers} = snapshot;
   const hasCost = simulation.costPerAd !== null;
   try {
-    const {downloadReturnReport} = await import('./return-report.js');
+    const {downloadReturnReport} = await import('./return-report.js?v=2');
     downloadReturnReport({
       name,details,method,date:returnDate.format(created),groups:groupReturnAnswers(answers),guidance:returnGuidance,
-      duration:returnDuration(simulation.days),priceLabel:returnPriceLabel(simulation),price:returnMoney(simulation.price),
+      duration:returnDuration(simulation.days),fixed:simulation.fixed === true,priceLabel:returnPriceLabel(simulation),price:returnMoney(simulation.price),
       cost:hasCost ? returnMoney(simulation.costPerAd) : null,
       remainder:hasCost ? returnMoney(simulation.remainder) : null,
       negative:simulation.remainder < 0
@@ -3185,10 +3195,11 @@ function renderReturnCalculator() {
     '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-content"><div class="return-period-options">' +
     [7,15,30].map(days => '<label class="return-period-choice"><input type="radio" name="days" value="' + days +
       '"><span>' + days + ' dias</span></label>').join('') +
+    '<label class="return-period-choice"><input type="radio" name="days" value="fixed" aria-label="Período fixo"><span>Fixo</span></label>' +
     '<label class="return-custom-period">' +
     '<input name="customDays" type="number" min="1" step="1" inputmode="numeric" aria-label="Outro período em dias" placeholder="Outro">' +
     '<span aria-hidden="true">dias</span></label></div></div>' +
-    '<small class="return-help">Duração da campanha para um anúncio.</small></fieldset></div></section>' +
+    '<small class="return-help">Em Fixo, a veiculação é contínua e a estimativa é mensal.</small></fieldset></div></section>' +
     '<section class="panel return-guide" aria-labelledby="returnGuideHeading"><div class="return-box-heading">' +
     '<span class="return-box-icon">' + icon('chart') + '</span><div><h2 id="returnGuideHeading">Perguntas sobre o local</h2>' +
     '<p class="return-help">Se o ponto ainda não existe, escolha as opções que mais se aproximam do que você planeja.</p></div></div>' +
@@ -3322,7 +3333,7 @@ function renderReturnCalculator() {
     status.hidden = !message;
   }
   function selectedReturnDays() {
-    return Number(fields.days.value) || returnNumber(fields.customDays) || 0;
+    return fields.days.value === 'fixed' ? 30 : Number(fields.days.value) || returnNumber(fields.customDays) || 0;
   }
   function updateEstimate() {
     const days = selectedReturnDays();
@@ -3330,7 +3341,7 @@ function renderReturnCalculator() {
     const cost = returnNumber(fields.cost,100);
     const ads = returnNumber(fields.ads);
     const margin = returnNumber(fields.margin,100) ?? 0;
-    simulation = returnSimulation(days,manual,cost,ads,margin,returnGuideReference(guideAnswers));
+    simulation = returnSimulation(days,manual,cost,ads,margin,returnGuideReference(guideAnswers),fields.days.value === 'fixed');
     method = returnMethod(simulation);
     const markup = returnLiveResult(simulation);
     if (markup !== estimateMarkup) {
