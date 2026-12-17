@@ -216,6 +216,7 @@
   padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:#f7faff;
 }
 .return-history-list li > div { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+.return-history-list .return-history-item-actions { display:flex; flex:none; flex-wrap:wrap; justify-content:flex-end; gap:5px; }
 .return-history-list .btn { flex:none; }
 .return-saved-back { justify-self:start; }
 #modal:has(.return-saved-view) { width:min(1020px,calc(100% - 24px)); max-height:calc(100dvh - 28px); }
@@ -322,7 +323,14 @@
 }
 .return-guide-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:10px; }
 .return-guide-actions .btn { min-height:37px; padding:5px 10px; font-size:.81rem; }
-.return-guide-feedback { margin-top:7px; }
+.return-guide-feedback,.return-pending-note { margin-top:7px; }
+.return-guide-unknown { display:inline-flex; align-items:center; gap:6px; margin-top:5px; min-height:28px; color:var(--eds-muted); font-size:.8rem; cursor:pointer; }
+.return-guide-unknown input[type=radio] { flex:none; width:13px; height:13px; min-height:0; margin:0; padding:0; accent-color:var(--eds-blue); }
+.return-guide-unknown:has(:checked) { color:#134c8a; font-weight:700; }
+.return-editing { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; margin-bottom:9px; }
+.return-saved-actions { display:flex; flex-wrap:wrap; gap:7px; }
+#returnEstimateHeading { scroll-margin-top:12px; }
+@media(pointer:coarse) { .return-guide-unknown { min-height:38px; } }
 .return-side { grid-area:side; min-width:0; display:grid; align-content:start; gap:10px; }
 @container (min-width:560px) { .return-guide-questions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(min-width:680px) { .return-setup-fields { grid-template-columns:minmax(0,32%) minmax(0,1fr); } }
@@ -2982,30 +2990,52 @@ const returnStages = [
 
 function calculateReturn(values) {
   // O EDS arredonda cada média antes de somar o total. Os valores abaixo estão em centavos.
-  const weighted=value=>value*({10:103,25:103,50:105,75:105,100:108,150:108,200:108}[value]??100);
-  const average=(...amounts)=>Math.round(amounts.reduce((sum,amount)=>sum+amount,0)/amounts.length);
-  const local=average(...[values.porteLocal,values.horaFunc,values.filaEsp,values.outrasMid,values.progPass,values.gerenciar].filter(value=>value!==null).map(weighted));
-  const equipment=average(...[values.tamMonitor,values.nAnunci,values.quantPontos].map(weighted));
-  const screens=values.quantTvs;
-  const screenFactor={50:130,150:150,200:200}[screens];
-  const audiencePerScreen=screens===values.fluxoPess&&screenFactor?screens*screenFactor:weighted(screens);
-  const flow=average(...[values.fluxo,values.idade,values.genero,values.classeSoc,values.crianca].filter(value=>value!==null).map(weighted),audiencePerScreen*2);
-  return {local,equipment,flow,total:local+equipment+flow};
+  const weighted = value => value === null ? null : value*({10:103,25:103,50:105,75:105,100:108,150:108,200:108}[value] ?? 100);
+  const average = amounts => {
+    const known = amounts.filter(value => value !== null);
+    return known.length ? Math.round(known.reduce((sum,amount) => sum+amount,0)/known.length) : null;
+  };
+  const local = average([values.porteLocal,values.horaFunc,values.filaEsp,values.outrasMid,values.progPass,values.gerenciar].map(weighted));
+  const equipment = average([values.tamMonitor,values.nAnunci,values.quantPontos].map(weighted));
+  const screens = values.quantTvs;
+  const screenFactor = {50:130,150:150,200:200}[screens];
+  const audiencePerScreen = screens===values.fluxoPess&&screenFactor ? screens*screenFactor : weighted(screens);
+  const flow = average([...[values.fluxo,values.idade,values.genero,values.classeSoc,values.crianca].map(weighted),
+    audiencePerScreen === null ? null : audiencePerScreen*2]);
+  return [local,equipment,flow].includes(null) ? null : {local,equipment,flow,total:local+equipment+flow};
 }
 
 
 const returnGuideQuestions = returnStages.flatMap(stage => stage.questions);
 const returnGuideLabels = ['Local e estrutura','Operação','Público'];
+const returnUnknownAnswer = -1;
+const returnUnknownLabel = 'Ainda não sei';
 
 function returnGuideReference(answers) {
   if (Object.keys(answers).length !== returnGuideQuestions.length) return null;
-  const weights = Object.fromEntries(returnGuideQuestions.map(([key,,choices]) => [key,choices[answers[key]][1]]));
+  const weights = Object.fromEntries(returnGuideQuestions.map(([key,,choices]) =>
+    [key,answers[key] === returnUnknownAnswer ? null : choices[answers[key]][1]]
+  ));
   return calculateReturn(weights);
 }
 
 function returnGuideAnswers(answers) {
   return returnGuideQuestions.filter(([key]) => Object.hasOwn(answers,key))
-    .map(([key,label,choices]) => [label,choices[answers[key]][0]]);
+    .map(([key,label,choices]) => [label,answers[key] === returnUnknownAnswer ? returnUnknownLabel : choices[answers[key]][0]]);
+}
+
+function restoreReturnAnswers(savedAnswers) {
+  const saved = new Map(Array.isArray(savedAnswers) ? savedAnswers.filter(item => Array.isArray(item) && item.length === 2) : []);
+  const answers = {};
+  for (const [key,label,choices] of returnGuideQuestions) {
+    const value = saved.get(label);
+    if (value === returnUnknownLabel) answers[key] = returnUnknownAnswer;
+    else {
+      const index = choices.findIndex(([choice]) => choice === value);
+      if (index >= 0) answers[key] = index;
+    }
+  }
+  return answers;
 }
 
 const returnHistoryKey = 'eds-sales-return-simulations-v1';
@@ -3061,7 +3091,8 @@ function returnMethod(simulation) {
       : 'O valor mínimo para cobrir o custo por anúncio é ' + returnMoney(minimum) + '.');
   }
   if (!manual && guide && minimum > referencePrice) lines.push('O mínimo calculado pelos custos foi usado porque é maior que a referência das perguntas.');
-  if (price === null) lines.push('Responda às perguntas sobre o local para obter um ponto de partida. Custos e preço próprio são opcionais.');
+  if (simulation.pending) lines.push('As respostas marcadas como Ainda não sei ficam pendentes até você confirmar os dados.');
+  if (price === null) lines.push('Para sugerir um preço pelas perguntas, precisamos de informações sobre o local, as telas e o público. Você pode salvar e completar depois.');
   return lines;
 }
 
@@ -3075,7 +3106,7 @@ function returnLiveResult(simulation,showCostHint = true) {
   if (price === null) return '<div class="return-estimate"><span class="return-estimate-label">Preço por anúncio</span>' +
     '<strong class="return-estimate-amount">A definir</strong><p>' +
     (days ? 'Responda às perguntas sobre o local para ver a estimativa.' : 'Escolha o período e responda às perguntas sobre o local.') + '</p></div>' +
-    '<div class="return-result-meta"><p class="return-help">Você pode responder mesmo que ainda esteja montando a proposta.</p></div>';
+    '<div class="return-result-meta"><p class="return-help">Você pode salvar a simulação e completar as informações depois.</p></div>';
   const costs = costPerAd === null
     ? (showCostHint ? '<p class="return-help"><button type="button" class="return-text-button" data-return-costs>Inclua os custos</button> para estimar quanto sobra de cada anúncio.</p>' : '')
     : '<dl class="return-breakdown"><div><dt>Custo por anúncio</dt><dd>' + returnMoney(costPerAd) +
@@ -3083,7 +3114,8 @@ function returnLiveResult(simulation,showCostHint = true) {
   return '<div class="return-estimate"><span class="return-estimate-label">' + returnPriceLabel(simulation) +
     '</span><strong class="return-estimate-amount">' + returnMoney(price) + '</strong><p>' +
     (simulation.fixed ? 'Por anúncio por mês · Veiculação contínua' : 'Por anúncio durante ' + returnDuration(days) + ' de veiculação') +
-    '</p></div><div class="return-result-meta">' + costs + '</div>';
+    '</p></div><div class="return-result-meta">' + costs +
+    (simulation.pending ? '<p class="return-help return-pending-note">Estimativa provisória. Revise as respostas pendentes quando tiver os dados.</p>' : '') + '</div>';
 }
 
 function returnMethodMarkup(lines) {
@@ -3122,9 +3154,22 @@ function savedReturnAnswers(answers) {
     ).join('') + '</div></section>';
 }
 
+function returnStoredInputs(item) {
+  const {simulation,inputs} = item;
+  const {days,fixed,cost,ads,margin,manual,price} = simulation;
+  const period = fixed ? 'fixed' : [7,15,30].includes(days) ? String(days) : '';
+  const defaults = {
+    period,customDays:!period && days > 0 ? String(days) : '',
+    cost:cost == null ? '' : String(cost / 100),ads:ads == null ? '' : String(ads),
+    margin:margin ? String(margin / 100) : '',
+    manual:manual && price !== null && days > 0 ? String(Math.round(price * 30 / days) / 100) : ''
+  };
+  return Object.fromEntries(Object.keys(defaults).map(key => [key,typeof inputs?.[key] === 'string' ? inputs[key] : defaults[key]]));
+}
+
 function returnHistoryIdentity(item) {
   const figures = Object.entries(item.simulation).sort(([first],[second]) => first.localeCompare(second));
-  return JSON.stringify([item.name.trim(),item.details ?? '',figures,item.method,item.answers ?? []]);
+  return JSON.stringify([item.name.trim(),item.details ?? '',figures,item.method,item.answers ?? [],returnStoredInputs(item)]);
 }
 
 function getReturnHistory() {
@@ -3134,7 +3179,7 @@ function getReturnHistory() {
     const found = new Set();
     return history.filter(item => {
       if (!item?.id || typeof item.name !== 'string' || !Number.isFinite(item.created) ||
-          !Number.isFinite(item.simulation?.price) || !Array.isArray(item.method)) return false;
+          (item.simulation?.price !== null && !Number.isFinite(item.simulation?.price)) || !Array.isArray(item.method)) return false;
       const identity = returnHistoryIdentity(item);
       if (found.has(identity)) return false;
       found.add(identity);
@@ -3143,38 +3188,52 @@ function getReturnHistory() {
   } catch { return []; }
 }
 
-function registerReturnSimulation(snapshot) {
+function registerReturnSimulation(snapshot,editing) {
   const register = () => {
     const history = getReturnHistory();
-    const identity = returnHistoryIdentity(snapshot);
-    if (history.some(item => returnHistoryIdentity(item) === identity)) return {added:false,count:history.length};
-    localStorage.setItem(returnHistoryKey,JSON.stringify([{id:crypto.randomUUID(),...snapshot},...history]));
-    return {added:true,count:history.length+1};
+    const count = history.length;
+    const previous = editing && history.find(item => item.id === editing.id);
+    if (editing && (!previous || (previous.updated ?? previous.created) !== (editing.updated ?? editing.created))) {
+      return {state:'conflict',count};
+    }
+
+    const draft = previous?.details ? {...snapshot,details:previous.details} : snapshot;
+    const identity = returnHistoryIdentity(draft);
+    if (history.some(item => returnHistoryIdentity(item) === identity)) return {state:'duplicate',count};
+    const saved = previous
+      ? {...draft,id:previous.id,created:previous.created,updated:Math.max(Date.now(),(previous.updated ?? previous.created)+1)}
+      : {id:crypto.randomUUID(),...draft};
+    const next = [saved,...history.filter(item => item.id !== saved.id)];
+    localStorage.setItem(returnHistoryKey,JSON.stringify(next));
+    return {state:previous ? 'updated' : 'added',count:next.length,saved};
   };
   return navigator.locks?.request ? navigator.locks.request(returnHistoryKey,register) : register();
 }
 
 function returnHistoryMarkup(history) {
   if (!history.length) return '<p class="return-help">As simulações salvas neste navegador aparecem aqui.</p>';
-  return '<ul class="return-history-list">' + history.map(item =>
-    '<li><div><strong>' + esc(item.name) + '</strong><small class="return-help">' + returnDate.format(item.created) +
-    ' · ' + (item.simulation.fixed ? 'Fixo (mensal)' : returnDuration(item.simulation.days)) +
-    ' · ' + returnMoney(item.simulation.price) + '</small></div>' +
-    '<button type="button" class="btn outline" data-return-saved="' + esc(item.id) + '" aria-label="Abrir simulação de ' +
-    esc(item.name) + '">Abrir</button></li>'
-  ).join('') + '</ul>';
+  return '<ul class="return-history-list">' + history.map(item => {
+    const {simulation} = item;
+    const time = returnDate.format(item.updated ?? item.created);
+    const period = simulation.fixed ? 'Fixo (mensal)' : simulation.days ? returnDuration(simulation.days) : '';
+    const status = simulation.price === null ? 'Rascunho' : returnMoney(simulation.price);
+    return '<li><div><strong>' + esc(item.name) + '</strong><small class="return-help">' +
+      [time,period,status].filter(Boolean).join(' · ') + '</small></div><div class="return-history-item-actions">' +
+      '<button type="button" class="btn outline" data-return-saved="' + esc(item.id) + '" aria-label="Abrir simulação de ' + esc(item.name) + '">Abrir</button>' +
+      '<button type="button" class="btn outline" data-return-edit="' + esc(item.id) + '" aria-label="Editar simulação de ' + esc(item.name) + '">Editar</button></div></li>';
+  }).join('') + '</ul>';
 }
 
 async function saveReturnPdf(snapshot,button,status) {
   if (button.getAttribute('aria-busy') === 'true') return;
   button.setAttribute('aria-busy','true');
   button.textContent = 'Gerando PDF…';
-  const {simulation,created,name,details,method,answers} = snapshot;
+  const {simulation,created,updated,name,details,method,answers} = snapshot;
   const hasCost = simulation.costPerAd !== null;
   try {
     const {downloadReturnReport} = await import('./return-report.js?v=2');
     downloadReturnReport({
-      name,details,method,date:returnDate.format(created),groups:groupReturnAnswers(answers),guidance:returnGuidance,
+      name,details,method,date:returnDate.format(updated ?? created),groups:groupReturnAnswers(answers),guidance:returnGuidance,
       duration:returnDuration(simulation.days),fixed:simulation.fixed === true,priceLabel:returnPriceLabel(simulation),price:returnMoney(simulation.price),
       cost:hasCost ? returnMoney(simulation.costPerAd) : null,
       remainder:hasCost ? returnMoney(simulation.remainder) : null,
@@ -3190,13 +3249,15 @@ async function saveReturnPdf(snapshot,button,status) {
   }
 }
 
-function renderReturnCalculator() {
+function renderReturnCalculator(editing = null) {
   const main = $('#adminMain');
   main.innerHTML = '<div class="return-calculator">' +
     '<nav class="eds-breadcrumb" aria-label="Caminho"><a href="#gerenciar">Página de Vendas</a><span aria-hidden="true">/</span><strong>Calculadora de retorno</strong></nav>' +
     '<header class="return-header"><div><h1>Calculadora de retorno</h1>' +
     '<p>Simule um local novo. Escolha o período e responda às perguntas para ter uma referência de quanto cobrar por anúncio.</p></div>' +
     '<a class="btn outline" href="#gerenciar">' + icon('chevron-left') + 'Voltar aos pontos</a></header>' +
+    (editing ? '<div class="return-guidance return-editing"><p><strong>Editando</strong> <span id="returnEditingName">' + esc(editing.name) +
+      '</span></p><button type="button" class="btn outline" id="returnNew">Nova simulação</button></div>' : '') +
     '<form id="returnForm" class="return-layout">' +
     '<section class="panel return-box return-setup" aria-labelledby="returnContextHeading"><div class="return-box-heading">' +
     '<span class="return-box-icon">' + icon('screen') + '</span><h2 id="returnContextHeading">Local e período</h2></div>' +
@@ -3209,10 +3270,10 @@ function renderReturnCalculator() {
     '<label class="return-custom-period">' +
     '<input name="customDays" type="number" min="1" step="1" inputmode="numeric" aria-label="Outro período em dias" placeholder="Outro">' +
     '<span aria-hidden="true">dias</span></label></div></div>' +
-    '<small class="return-help">Em Fixo, a veiculação é contínua e a estimativa é mensal.</small></fieldset></div></section>' +
+    '<small class="return-help" id="returnPeriodHelp" role="status">Em Fixo, a veiculação é contínua e a estimativa é mensal.</small></fieldset></div></section>' +
     '<section class="panel return-guide" aria-labelledby="returnGuideHeading"><div class="return-box-heading">' +
     '<span class="return-box-icon">' + icon('chart') + '</span><div><h2 id="returnGuideHeading">Perguntas sobre o local</h2>' +
-    '<p class="return-help">Se o ponto ainda não existe, escolha as opções que mais se aproximam do que você planeja.</p></div></div>' +
+    '<p class="return-help">Responda com o que você já sabe. Marque Ainda não sei para voltar a uma pergunta depois.</p></div></div>' +
     '<div class="return-guide-progress"><div class="return-guide-progress-header"><p class="return-guide-current" id="returnGuideCurrent"></p>' +
     '<p id="returnGuideCount" role="status"></p></div><progress id="returnGuideProgress" aria-label="Perguntas respondidas"></progress></div>' +
     '<div id="returnGuideSteps"></div><div id="returnGuideBody"></div></section>' +
@@ -3238,7 +3299,7 @@ function renderReturnCalculator() {
     '<div class="return-options-body"><label class="return-field">Preço por anúncio a cada 30 dias (R$)' +
     '<input name="manual" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Ex. 250,00"></label>' +
     '<p class="return-help">O valor é ajustado aos dias escolhidos para a simulação.</p></div></details>' +
-    '<button type="button" class="btn primary return-jump" id="returnView">Ver estimativa</button>' +
+    '<button type="button" class="btn primary return-jump" id="returnView">Ver preço sugerido</button>' +
     '<section class="return-history-panel" aria-labelledby="returnHistoryHeading"><div class="return-box-heading"><span class="return-box-icon">' + icon('calendar') +
     '</span><div><h2 id="returnHistoryHeading">Simulações salvas</h2><p class="return-help" id="returnHistoryCount"></p></div></div>' +
     '<button class="btn outline" type="button" id="returnShowHistory" aria-haspopup="dialog" aria-controls="modal">Ver histórico</button>' +
@@ -3258,15 +3319,19 @@ function renderReturnCalculator() {
   let simulation;
   let method;
   let saving = false;
-  let guideStep = 0;
-  const guideAnswers = {};
+  const guideAnswers = restoreReturnAnswers(editing?.answers);
+  let guideStep = Math.max(0,returnStages.findIndex(stage => stage.questions.some(([key]) =>
+    !Object.hasOwn(guideAnswers,key) || guideAnswers[key] === returnUnknownAnswer
+  )));
   const guideSteps = $('#returnGuideSteps',main);
   const guideBody = $('#returnGuideBody',main);
 
 
   function updateGuideProgress() {
     const count = Object.keys(guideAnswers).length;
-    $('#returnGuideCount',main).textContent = count + ' de ' + returnGuideQuestions.length + ' respondidas';
+    const pending = Object.values(guideAnswers).filter(value => value === returnUnknownAnswer).length;
+    $('#returnGuideCount',main).textContent = count + ' de ' + returnGuideQuestions.length + ' revisadas' +
+      (pending ? ' · ' + pending + ' a confirmar' : '');
     const progress = $('#returnGuideProgress',main);
     progress.max = returnGuideQuestions.length;
     progress.value = count;
@@ -3278,9 +3343,10 @@ function renderReturnCalculator() {
       returnGuideLabels.map((label,index) => {
         const current = guideStep === index;
         const complete = !current && returnStages[index].questions.every(([key]) => Object.hasOwn(guideAnswers,key));
-        const status = current ? 'Etapa atual' : complete ? 'Concluída' : 'A responder';
-        return '<li class="return-guide-step' + (complete ? ' is-complete' : '') + '"' + (current ? ' aria-current="step"' : '') + '>' +
-          '<span class="return-guide-marker" aria-hidden="true">' + (complete ? icon('check') : index + 1) + '</span>' +
+        const hasPending = complete && returnStages[index].questions.some(([key]) => guideAnswers[key] === returnUnknownAnswer);
+        const status = current ? 'Etapa atual' : hasPending ? 'A confirmar' : complete ? 'Concluída' : 'A responder';
+        return '<li class="return-guide-step' + (complete && !hasPending ? ' is-complete' : '') + '"' + (current ? ' aria-current="step"' : '') + '>' +
+          '<span class="return-guide-marker" aria-hidden="true">' + (complete && !hasPending ? icon('check') : index + 1) + '</span>' +
           '<span class="return-guide-step-label">' + esc(label) + '</span><span class="return-guide-step-status">' + status + '</span></li>';
       }).join('') + '</ol>';
     guideBody.innerHTML = '<h3 class="return-guide-step-title" id="returnGuideStepTitle" tabindex="-1">' + esc(stage.title) + '</h3>' +
@@ -3295,12 +3361,14 @@ function renderReturnCalculator() {
           return '<label class="return-guide-choice"><input type="radio" name="return-guide-' + key + '" data-return-question="' + key +
             '" value="' + index + '"' + (guideAnswers[key] === index ? ' checked' : '') +
             (isSize ? ' aria-label="' + esc(choice) + '"' : '') + '>' + labelText + '</label>';
-        }).join('') + '</div></fieldset></div>'
+        }).join('') + '</div><label class="return-guide-unknown"><input type="radio" name="return-guide-' + key +
+        '" data-return-question="' + key + '" value="' + returnUnknownAnswer + '"' +
+        (guideAnswers[key] === returnUnknownAnswer ? ' checked' : '') + '><span>' + returnUnknownLabel + '</span></label></fieldset></div>'
       ).join('') + '</div><p class="return-help return-guide-feedback" id="returnGuideFeedback" role="status" hidden></p>' +
       '<div class="return-guide-actions">' +
       (guideStep > 0 ? '<button type="button" class="btn outline" data-return-guide-action="back">Voltar</button>' : '') +
       '<button type="button" class="btn primary" data-return-guide-action="next">' +
-      (guideStep === returnStages.length - 1 ? 'Ver estimativa' : 'Próxima etapa') + '</button></div>';
+      (guideStep === returnStages.length - 1 ? 'Ver preço sugerido' : 'Próxima etapa') + '</button></div>';
     updateGuideProgress();
     if (focusTitle) $('#returnGuideStepTitle',main).focus();
   }
@@ -3308,7 +3376,7 @@ function renderReturnCalculator() {
     const missing = stage.questions.find(([key]) => !Object.hasOwn(guideAnswers,key));
     if (!missing) return false;
     const feedback = $('#returnGuideFeedback',main);
-    feedback.textContent = 'Responda às perguntas desta etapa para continuar.';
+    feedback.textContent = 'Responda às perguntas desta etapa ou marque Ainda não sei para continuar.';
     feedback.hidden = false;
     $('[data-return-question="' + missing[0] + '"]',guideBody).focus();
     return true;
@@ -3335,14 +3403,21 @@ function renderReturnCalculator() {
       focusUnansweredQuestion(returnStages[guideStep]);
       return;
     }
+    showReturnEstimate();
+  };
+
+  function showReturnEstimate() {
     if (!selectedReturnDays()) {
       const periodInput = customPeriodActive ? fields.customDays : $('[name="days"]',form);
+      $('#returnPeriodHelp',main).textContent = 'Escolha um período de veiculação para ver o preço sugerido.';
       periodInput.focus();
       periodInput.reportValidity();
       return;
     }
-    $('#returnEstimateHeading',main).focus();
-  };
+    const heading = $('#returnEstimateHeading',main);
+    heading.scrollIntoView({block:'start'});
+    heading.focus({preventScroll:true});
+  }
 
   function setStatus(message) {
     status.textContent = message;
@@ -3358,6 +3433,9 @@ function renderReturnCalculator() {
     const ads = returnNumber(fields.ads);
     const margin = returnNumber(fields.margin,100) ?? 0;
     simulation = returnSimulation(days,manual,cost,ads,margin,returnGuideReference(guideAnswers),fields.days.value === 'fixed');
+    const pending = Object.values(guideAnswers).filter(value => value === returnUnknownAnswer).length;
+    if (pending) simulation.pending = pending;
+    if (days) $('#returnPeriodHelp',main).textContent = 'Em Fixo, a veiculação é contínua e a estimativa é mensal.';
     method = returnMethod(simulation);
     const markup = returnLiveResult(simulation);
     if (markup !== estimateMarkup) {
@@ -3369,7 +3447,9 @@ function renderReturnCalculator() {
     const invalidFigures = [fields.cost,fields.ads,fields.margin,fields.manual].some(input => !input.validity.valid);
     costStatus.hidden = !incompleteCosts;
     costStatus.textContent = incompleteCosts ? 'Preencha o custo mensal e o número de anúncios pagos para calcular a sobra.' : '';
-    save.disabled = pdf.disabled = simulation.price === null || invalidFigures;
+    save.textContent = editing ? 'Salvar alterações' : simulation.price === null ? 'Salvar rascunho' : 'Salvar simulação';
+    save.disabled = invalidFigures || !fields.customDays.validity.valid;
+    pdf.disabled = save.disabled || simulation.price === null;
     setStatus('');
   }
   function snapshot() {
@@ -3380,7 +3460,9 @@ function renderReturnCalculator() {
       fields.siteName.focus();
       return null;
     }
-    return {name,created:Date.now(),simulation,method,answers:returnGuideAnswers(guideAnswers)};
+    const {customDays,cost,ads,margin,manual} = fields;
+    const inputs = {period:fields.days.value,customDays:customDays.value,cost:cost.value,ads:ads.value,margin:margin.value,manual:manual.value};
+    return {name,created:Date.now(),simulation,method,inputs,answers:returnGuideAnswers(guideAnswers)};
   }
   function activateCustomPeriod() {
     customPeriodActive = true;
@@ -3414,7 +3496,8 @@ function renderReturnCalculator() {
     }
     updateEstimate();
   };
-  $('#returnView',main).onclick = () => $('#returnEstimateHeading',main).focus();
+  $('#returnView',main).onclick = showReturnEstimate;
+  if (editing) $('#returnNew',main).onclick = () => renderReturnCalculator();
   $('#returnResult',main).onclick = event => {
     if (!event.target.closest('[data-return-costs]')) return;
     fields.cost.closest('details').open = true;
@@ -3429,9 +3512,21 @@ function renderReturnCalculator() {
     if (!current) return;
     saving = true;
     try {
-      const {added,count} = await registerReturnSimulation(current);
+      const {state,count,saved} = await registerReturnSimulation(current,editing);
       showHistoryCount(count);
-      setStatus(added ? 'Simulação salva neste navegador. Abra Ver histórico para consultar.' : 'Esta simulação já está salva.');
+      if (state === 'updated') {
+        editing = saved;
+        $('#returnEditingName',main).textContent = saved.name;
+        setStatus('Alterações salvas na mesma simulação.');
+      } else if (state === 'added') {
+        setStatus(current.simulation.price === null
+          ? 'Rascunho salvo. Abra Ver histórico para continuar depois.'
+          : 'Simulação salva neste navegador. Abra Ver histórico para consultar.');
+      } else if (state === 'conflict') {
+        setStatus('Esta simulação foi atualizada em outra aba. Abra a versão mais recente pelo histórico.');
+      } else {
+        setStatus('Esta simulação já está salva.');
+      }
     } catch {
       setStatus('O navegador não conseguiu salvar a simulação. Use Salvar como PDF para guardar uma cópia.');
     } finally { saving = false; }
@@ -3447,31 +3542,51 @@ function renderReturnCalculator() {
       returnHistoryMarkup(history) + '</section>');
     const view = $('.return-history-view',modal);
     view.onclick = event => {
-      const control = event.target.closest('[data-return-saved]');
-      if (control) {
-        const saved = history.find(item => item.id === control.dataset.returnSaved);
-        if (saved) openSavedReturn(saved);
-      }
+      const control = event.target.closest('[data-return-saved],[data-return-edit]');
+      if (!control) return;
+      const saved = history.find(item => item.id === (control.dataset.returnSaved ?? control.dataset.returnEdit));
+      if (!saved) return;
+      if (control.hasAttribute('data-return-edit')) editSavedReturn(saved);
+      else openSavedReturn(saved);
     };
     ($('[data-return-saved]',view) ?? $('.modal-header .close',modal)).focus();
   }
+  function editSavedReturn(saved) {
+    closeModal();
+    renderReturnCalculator(saved);
+  }
   function openSavedReturn(saved) {
+    const savedTime = saved.updated ?? saved.created;
+    const hasPrice = saved.simulation.price !== null;
     openModal('Simulação salva','<div class="return-saved-view"><button type="button" class="btn outline return-saved-back" id="returnSavedBack">' +
       icon('chevron-left') + 'Voltar ao histórico</button><div class="return-saved-summary">' +
       '<div class="return-saved-identity"><h3 tabindex="-1">' + esc(saved.name) + '</h3><p class="return-saved-date">' + icon('calendar') +
-      '<time datetime="' + esc(new Date(saved.created).toISOString()) + '">' + esc(returnDate.format(saved.created)) + '</time></p>' +
-      '<button type="button" class="btn primary" id="returnSavedPdf">Salvar como PDF</button>' +
+      '<time datetime="' + esc(new Date(savedTime).toISOString()) + '">' + esc(returnDate.format(savedTime)) + '</time></p>' +
+      '<div class="return-saved-actions"><button type="button" class="btn primary" id="returnSavedEdit">Editar simulação</button>' +
+      (hasPrice ? '<button type="button" class="btn outline" id="returnSavedPdf">Salvar como PDF</button>' : '') + '</div>' +
       '<p class="return-help" id="returnSavedPdfStatus" role="status" hidden></p></div>' +
       '<div>' + returnLiveResult(saved.simulation,false) + '</div></div>' + returnGuidanceMarkup() +
       '<details class="return-method return-saved-method"><summary>Como o valor foi calculado?' + icon('down') + '</summary>' +
       returnMethodMarkup(saved.method) + '</details>' + savedReturnAnswers(saved.answers) + '</div>');
     const savedPdf = $('#returnSavedPdf',modal);
-    savedPdf.onclick = () => void saveReturnPdf(saved,savedPdf,$('#returnSavedPdfStatus',modal));
+    if (savedPdf) savedPdf.onclick = () => void saveReturnPdf(saved,savedPdf,$('#returnSavedPdfStatus',modal));
+    $('#returnSavedEdit',modal).onclick = () => editSavedReturn(saved);
     $('#returnSavedBack',modal).onclick = openReturnHistory;
     $('.return-saved-identity h3',modal).focus();
   }
   $('#returnShowHistory',main).onclick = openReturnHistory;
-  drawReturnGuide();
+  if (editing) {
+    const inputs = returnStoredInputs(editing);
+    fields.siteName.value = editing.name;
+    fields.days.value = inputs.period;
+    fields.customDays.value = customDaysDraft = inputs.customDays;
+    customPeriodActive = !inputs.period && !!inputs.customDays;
+    for (const key of ['cost','ads','margin','manual']) {
+      fields[key].value = inputs[key];
+      if (inputs[key]) fields[key].closest('details').open = true;
+    }
+  }
+  drawReturnGuide(Boolean(editing));
   updateEstimate();
   showHistoryCount(getReturnHistory().length);
 }
