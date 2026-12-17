@@ -301,6 +301,11 @@
 .return-guide-question fieldset { margin:0; padding:0; min-width:0; border:0; }
 .return-guide-question legend { padding:0; margin-bottom:5px; color:var(--eds-ink); font-size:.84rem; font-weight:720; }
 .return-guide-choices { display:flex; flex-wrap:wrap; gap:5px; }
+.return-guide-question:has([data-return-question="tamMonitor"]) { container:screen-size / inline-size; }
+@container screen-size (min-width:335px) {
+  .return-guide-choices { flex-wrap:nowrap; gap:4px; }
+  .return-guide-choice { padding-inline:4px; gap:4px; }
+}
 .return-guide-choice {
   display:flex; align-items:center; gap:5px; min-height:33px; padding:4px 7px; border:1px solid #c8d9ed;
   border-radius:7px; background:white; font-size:.79rem; font-weight:625; cursor:pointer;
