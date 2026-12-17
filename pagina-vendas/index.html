@@ -189,6 +189,15 @@
 
 
 #returnNameHelp { margin-top:5px; }
+.return-context-error { color:#a02b3b; font-weight:650; }
+.return-setup input[aria-invalid="true"] { border-color:#bd5663; }
+.return-period[aria-invalid="true"] .return-period-options {
+  outline:1px solid #bd5663; outline-offset:3px; border-radius:8px;
+}
+.return-requirements {
+  padding:6px 9px; border-radius:7px; background:#fff5e5; color:#774305; font-weight:600;
+}
+.return-guide-actions .return-requirements { flex:1 1 240px; align-self:center; margin-right:auto; }
 .return-output .return-method { margin:0 17px 9px; padding-bottom:3px; }
 .return-guidance {
   display:flex; gap:8px; align-items:flex-start; padding:9px 11px; border:1px solid #dbe8fa;
@@ -322,7 +331,7 @@
 .return-guide-choices input[type=radio] {
   flex:none; width:13px; height:13px; min-height:0; margin:0; padding:0; accent-color:var(--eds-blue);
 }
-.return-guide-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:10px; }
+.return-guide-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:6px; margin-top:10px; }
 .return-guide-actions .btn { min-height:37px; padding:5px 10px; font-size:.81rem; }
 .return-guide-feedback,.return-pending-note { margin-top:7px; }
 .return-editing { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; margin-bottom:9px; }
@@ -3107,12 +3116,16 @@ function returnNumber(input,scale = 1) {
   return input.validity.valid && Number.isFinite(number) && Number.isSafeInteger(Math.round(number)) ? Math.round(number) : null;
 }
 
-function returnLiveResult(simulation,showCostHint = true) {
+function returnLiveResult(simulation,showCostHint = true,questionsReviewed = false) {
   const {price,days,costPerAd,remainder} = simulation;
-  if (price === null) return '<div class="return-estimate"><span class="return-estimate-label">Preço por anúncio</span>' +
-    '<strong class="return-estimate-amount">A definir</strong><p>' +
-    (days ? 'Responda às perguntas sobre o local para ver a estimativa.' : 'Escolha o período e responda às perguntas sobre o local.') + '</p></div>' +
-    '<div class="return-result-meta"><p class="return-help">Você pode salvar a simulação e completar as informações depois.</p></div>';
+  if (price === null) {
+    const nextStep = days
+      ? (questionsReviewed ? 'Confirme as informações pendentes para ver a estimativa.' : 'Responda às perguntas sobre o local para ver a estimativa.')
+      : (questionsReviewed ? 'Escolha o período de veiculação para ver a estimativa.' : 'Escolha o período e responda às perguntas sobre o local.');
+    return '<div class="return-estimate"><span class="return-estimate-label">Preço por anúncio</span>' +
+      '<strong class="return-estimate-amount">A definir</strong><p>' + nextStep + '</p></div>' +
+      '<div class="return-result-meta"><p class="return-help">Você pode salvar a simulação e completar as informações depois.</p></div>';
+  }
   const costs = costPerAd === null
     ? (showCostHint ? '<p class="return-help"><button type="button" class="return-text-button" data-return-costs>Inclua os custos</button> para estimar quanto sobra de cada anúncio.</p>' : '')
     : '<dl class="return-breakdown"><div><dt>Custo por anúncio</dt><dd>' + returnMoney(costPerAd) +
@@ -3295,13 +3308,13 @@ function renderReturnCalculator(editing = null) {
     '<section class="panel return-box return-setup" aria-labelledby="returnContextHeading"><div class="return-box-heading">' +
     '<span class="return-box-icon">' + icon('screen') + '</span><h2 id="returnContextHeading">Local e período</h2></div>' +
     '<div class="return-setup-fields"><div><label class="return-field">Nome do local<input name="siteName" type="text" maxlength="100" placeholder="Ex. Academia Estação Fit" aria-describedby="returnNameHelp"></label>' +
-    '<p class="return-help" id="returnNameHelp">Identifica a simulação salva e o PDF.</p></div>' +
-    '<fieldset class="return-period"><legend>Período de veiculação</legend><div class="return-period-content"><div class="return-period-options">' +
+    '<p class="return-help" id="returnNameHelp">Informe o nome para salvar a simulação ou gerar o PDF.</p></div>' +
+    '<fieldset class="return-period" aria-describedby="returnPeriodHelp"><legend>Período de veiculação</legend><div class="return-period-content"><div class="return-period-options">' +
     [7,15,30].map(days => '<label class="return-period-choice"><input type="radio" name="days" value="' + days +
       '"><span>' + days + ' dias</span></label>').join('') +
     '<label class="return-period-choice"><input type="radio" name="days" value="fixed" aria-label="Período fixo"><span>Fixo</span></label>' +
     '<label class="return-custom-period">' +
-    '<input name="customDays" type="number" min="1" step="1" inputmode="numeric" aria-label="Outro período em dias" placeholder="Outro">' +
+    '<input name="customDays" type="number" min="1" step="1" inputmode="numeric" aria-label="Outro período em dias" aria-describedby="returnPeriodHelp" placeholder="Outro">' +
     '<span aria-hidden="true">dias</span></label></div></div>' +
     '<small class="return-help" id="returnPeriodHelp" role="status">Em Fixo, a veiculação é contínua e a estimativa é mensal.</small></fieldset></div></section>' +
     '<section class="panel return-guide" aria-labelledby="returnGuideHeading"><div class="return-box-heading">' +
@@ -3313,8 +3326,9 @@ function renderReturnCalculator(editing = null) {
     '<div class="return-side"><aside class="return-output" aria-labelledby="returnEstimateHeading"><h2 id="returnEstimateHeading" tabindex="-1">Estimativa por anúncio</h2>' +
     '<div id="returnResult" aria-live="polite" aria-atomic="true"></div>' + returnGuidanceMarkup() +
     '<details class="return-method"><summary>Como o valor é calculado?' + icon('down') + '</summary><div id="returnMethod"></div></details>' +
-    '<div class="return-output-actions"><button type="button" class="btn primary" id="returnSave">Salvar simulação</button>' +
-    '<button type="button" class="btn outline" id="returnPdf">Salvar como PDF</button>' +
+    '<div class="return-output-actions"><p class="return-help return-requirements" id="returnSaveRequirements" role="status" hidden></p>' +
+    '<button type="button" class="btn primary" id="returnSave" aria-describedby="returnSaveRequirements">Salvar simulação</button>' +
+    '<button type="button" class="btn outline" id="returnPdf" aria-describedby="returnSaveRequirements">Salvar como PDF</button>' +
     '<p class="return-help">O PDF inclui a estimativa, as respostas e como o valor foi calculado.</p>' +
     '<p class="return-help" id="returnStatus" role="status" hidden></p></div></aside>' +
     '<div class="return-controls">' +
@@ -3346,6 +3360,13 @@ function renderReturnCalculator(editing = null) {
   const status = $('#returnStatus',main);
   const costStatus = $('#returnCostStatus',main);
   const resultView = $('#returnResult',main);
+  const nameHelp = $('#returnNameHelp',main);
+  const periodHelp = $('#returnPeriodHelp',main);
+  const periodGroup = $('.return-period',form);
+  const saveRequirements = $('#returnSaveRequirements',main);
+  const firstPeriod = $('[name="days"]',form);
+  let checkName = false;
+  let checkPeriod = false;
   let estimateMarkup;
   let customPeriodActive = false;
   let customDaysDraft = '';
@@ -3371,6 +3392,7 @@ function renderReturnCalculator(editing = null) {
   }
   function drawReturnGuide(focusTitle = false) {
     const stage = returnStages[guideStep];
+    const finalStage = guideStep === returnStages.length - 1;
     $('#returnGuideCurrent',main).textContent = 'Etapa ' + (guideStep + 1) + ' de ' + returnStages.length;
     guideSteps.innerHTML = '<ol class="return-guide-steps" role="list" aria-label="Etapas a responder">' +
       returnGuideLabels.map((label,index) => {
@@ -3399,10 +3421,12 @@ function renderReturnCalculator(editing = null) {
         (guideAnswers[key] === returnUnknownAnswer ? ' checked' : '') + '><span>' + returnUnknownLabel + '</span></label></div></fieldset></div>'
       ).join('') + '</div><p class="return-help return-guide-feedback" id="returnGuideFeedback" role="status" hidden></p>' +
       '<div class="return-guide-actions">' +
+      (finalStage ? '<p class="return-help return-requirements" id="returnGuideRequirements" role="status" hidden></p>' : '') +
       (guideStep > 0 ? '<button type="button" class="btn outline" data-return-guide-action="back">Voltar</button>' : '') +
-      '<button type="button" class="btn primary" data-return-guide-action="next">' +
-      (guideStep === returnStages.length - 1 ? 'Ver preço sugerido' : 'Próxima etapa') + '</button></div>';
+      '<button type="button" class="btn primary" data-return-guide-action="next"' +
+      (finalStage ? ' aria-describedby="returnGuideRequirements">Ver preço sugerido' : '>Próxima etapa') + '</button></div>';
     updateGuideProgress();
+    updateReturnRequirements();
     if (focusTitle) $('#returnGuideStepTitle',main).focus();
   }
   function focusUnansweredQuestion(stage) {
@@ -3441,10 +3465,9 @@ function renderReturnCalculator(editing = null) {
 
   function showReturnEstimate() {
     if (!selectedReturnDays()) {
-      const periodInput = customPeriodActive ? fields.customDays : $('[name="days"]',form);
-      $('#returnPeriodHelp',main).textContent = 'Escolha um período de veiculação para ver o preço sugerido.';
-      periodInput.focus();
-      periodInput.reportValidity();
+      checkPeriod = true;
+      updateReturnRequirements();
+      (customPeriodActive ? fields.customDays : firstPeriod).focus();
       return;
     }
     const heading = $('#returnEstimateHeading',main);
@@ -3452,9 +3475,45 @@ function renderReturnCalculator(editing = null) {
     heading.focus({preventScroll:true});
   }
 
+  function showReturnMessage(element,message) {
+    if (element.textContent !== message) element.textContent = message;
+    element.hidden = !message;
+  }
   function setStatus(message) {
-    status.textContent = message;
-    status.hidden = !message;
+    showReturnMessage(status,message);
+  }
+  function customDaysInvalid() {
+    return !fields.customDays.validity.valid || (fields.customDays.value !== '' && returnNumber(fields.customDays) === null);
+  }
+  function updateReturnRequirements() {
+    const nameMissing = !fields.siteName.value.trim();
+    const periodMissing = !selectedReturnDays();
+    const invalidDays = customDaysInvalid();
+    const reviewedAll = Object.keys(guideAnswers).length === returnGuideQuestions.length;
+    const nameMessage = 'Informe o nome do local para salvar.';
+    const periodMessage = invalidDays
+      ? 'Informe uma quantidade inteira de dias, a partir de 1.'
+      : 'Escolha o período de veiculação para ver o preço sugerido.';
+
+    checkName = checkName && nameMissing;
+    checkPeriod = checkPeriod && periodMissing;
+    showReturnMessage(nameHelp,checkName ? nameMessage : 'Informe o nome para salvar a simulação ou gerar o PDF.');
+    nameHelp.classList.toggle('return-context-error',checkName);
+    fields.siteName.setAttribute('aria-invalid',String(checkName));
+
+    const periodError = checkPeriod || invalidDays;
+    const showPeriodMessage = periodError || (periodMissing && reviewedAll);
+    showReturnMessage(periodHelp,showPeriodMessage ? periodMessage : 'Em Fixo, a veiculação é contínua e a estimativa é mensal.');
+    periodHelp.classList.toggle('return-context-error',periodError);
+    periodGroup.setAttribute('aria-invalid',String(checkPeriod && !customPeriodActive));
+    fields.customDays.setAttribute('aria-invalid',String(invalidDays || (checkPeriod && customPeriodActive)));
+
+    showReturnMessage(saveRequirements,[nameMissing ? nameMessage : '',invalidDays ? periodMessage : ''].filter(Boolean).join(' '));
+    const guideRequirements = $('#returnGuideRequirements',main);
+    if (guideRequirements) {
+      showReturnMessage(guideRequirements,reviewedAll
+        ? [periodMissing ? periodMessage : '',nameMissing ? nameMessage : ''].filter(Boolean).join(' ') : '');
+    }
   }
   function selectedReturnDays() {
     return fields.days.value === 'fixed' ? 30 : Number(fields.days.value) || returnNumber(fields.customDays) || 0;
@@ -3468,9 +3527,9 @@ function renderReturnCalculator(editing = null) {
     simulation = returnSimulation(days,manual,cost,ads,margin,returnGuideReference(guideAnswers),fields.days.value === 'fixed');
     const pending = Object.values(guideAnswers).filter(value => value === returnUnknownAnswer).length;
     if (pending) simulation.pending = pending;
-    if (days) $('#returnPeriodHelp',main).textContent = 'Em Fixo, a veiculação é contínua e a estimativa é mensal.';
+    updateReturnRequirements();
     method = returnMethod(simulation);
-    const markup = returnLiveResult(simulation);
+    const markup = returnLiveResult(simulation,true,Object.keys(guideAnswers).length === returnGuideQuestions.length);
     if (markup !== estimateMarkup) {
       resultView.innerHTML = markup;
       estimateMarkup = markup;
@@ -3481,16 +3540,16 @@ function renderReturnCalculator(editing = null) {
     costStatus.hidden = !incompleteCosts;
     costStatus.textContent = incompleteCosts ? 'Preencha o custo mensal e o número de anúncios pagos para calcular a sobra.' : '';
     save.textContent = editing ? 'Salvar alterações' : simulation.price === null ? 'Salvar rascunho' : 'Salvar simulação';
-    save.disabled = invalidFigures || !fields.customDays.validity.valid;
-    pdf.disabled = save.disabled || simulation.price === null;
+    save.disabled = invalidFigures;
+    pdf.disabled = save.disabled || customDaysInvalid() || simulation.price === null;
     setStatus('');
   }
   function snapshot() {
     const name = fields.siteName.value.trim();
-    if (!name) {
-      fields.siteName.setCustomValidity('Informe um nome para identificar a simulação.');
-      fields.siteName.reportValidity();
-      fields.siteName.focus();
+    if (!name || customDaysInvalid()) {
+      checkName = !name;
+      updateReturnRequirements();
+      (checkName ? fields.siteName : fields.customDays).focus();
       return null;
     }
     const {customDays,cost,ads,margin,manual} = fields;
@@ -3510,7 +3569,7 @@ function renderReturnCalculator(editing = null) {
   };
   form.oninput = event => {
     if (event.target === fields.siteName) {
-      fields.siteName.setCustomValidity('');
+      updateReturnRequirements();
       setStatus('');
       return;
     }
