@@ -296,37 +296,30 @@
 .return-guide-step-status { color:var(--eds-muted); font-size:.72rem; line-height:1.2; }
 .return-guide-step[aria-current=step] .return-guide-step-status { color:#174e89; font-weight:700; }
 .return-guide-step-title { margin:0 0 8px; font-size:1rem; letter-spacing:-.015em; }
-.return-guide-questions { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
-.return-guide-question:last-child:nth-child(odd) { grid-column:1/-1; }
-.return-guide-question { padding:8px 10px; min-width:0; border:1px solid var(--eds-border); border-radius:8px; background:#f6f9fd; }
-.return-guide-question fieldset { margin:0; padding:0; min-width:0; border:0; }
-.return-guide-question legend { padding:0; margin-bottom:5px; color:var(--eds-ink); font-size:.84rem; font-weight:720; }
-.return-guide-choices { display:flex; flex-wrap:wrap; gap:5px; }
-.return-guide-question:has([data-return-question="tamMonitor"]) { container:screen-size / inline-size; }
-@container screen-size (min-width:335px) {
-  .return-guide-choices { flex-wrap:nowrap; gap:4px; }
-  .return-guide-choices .return-guide-choice { padding-inline:4px; gap:4px; }
-}
+.return-guide-questions { min-width:0; border:1px solid var(--eds-border); border-radius:8px; background:#f6f9fd; }
+.return-guide-question { display:grid; align-items:center; gap:5px 12px; min-width:0; padding:7px 10px; }
+.return-guide-question + .return-guide-question { border-top:1px solid var(--eds-border); }
+.return-guide-question-title { color:var(--eds-ink); font-size:.84rem; font-weight:720; line-height:1.3; }
+.return-guide-choices { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-width:0; }
+.return-guide-choices:has([data-return-question="tamMonitor"]) { container:screen-size / inline-size; }
 .return-size-compact { display:none; }
-@container screen-size (335px <= width < 410px) {
+@container screen-size (max-width:525px) {
   .return-size-full { display:none; }
   .return-size-compact { display:inline; }
 }
 .return-guide-choice {
-  display:flex; align-items:center; gap:5px; min-height:33px; padding:4px 7px; border:1px solid #c8d9ed;
-  border-radius:7px; background:white; font-size:.79rem; font-weight:625; cursor:pointer;
+  display:flex; align-items:center; gap:4px; min-height:32px; padding:4px 6px; border:1px solid #c8d9ed;
+  border-radius:7px; background:white; font-size:.79rem; font-weight:625; line-height:1.3; cursor:pointer;
 }
+.return-guide-choice.return-guide-unknown { border-style:dashed; background:transparent; color:var(--eds-muted); }
 .return-guide-choice:hover { border-color:#74a6de; }
-.return-guide-choice:has(:checked) { border-color:#5799eb; background:#eaf3ff; color:#134c8a; }
+.return-guide-choice:has(:checked) { border:1px solid #5799eb; background:#eaf3ff; color:#134c8a; }
 .return-guide-choice input[type=radio] {
   flex:none; width:13px; height:13px; min-height:0; margin:0; padding:0; accent-color:var(--eds-blue);
 }
 .return-guide-actions { display:flex; justify-content:flex-end; gap:6px; margin-top:10px; }
 .return-guide-actions .btn { min-height:37px; padding:5px 10px; font-size:.81rem; }
 .return-guide-feedback,.return-pending-note { margin-top:7px; }
-.return-guide-unknown { display:inline-flex; align-items:center; gap:6px; margin-top:5px; min-height:28px; color:var(--eds-muted); font-size:.8rem; cursor:pointer; }
-.return-guide-unknown input[type=radio] { flex:none; width:13px; height:13px; min-height:0; margin:0; padding:0; accent-color:var(--eds-blue); }
-.return-guide-unknown:has(:checked) { color:#134c8a; font-weight:700; }
 .return-editing { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 10px; margin-bottom:9px; }
 .return-saved-actions { display:flex; flex-wrap:wrap; gap:7px; }
 .return-saved-actions .return-delete-button { color:#a02b3b; border-color:#e6c7cd; }
@@ -338,9 +331,8 @@
 .return-delete-confirmation .return-delete-confirm:hover { background:#852332; }
 .return-history-view .return-history-notice { padding:7px 9px; border-radius:6px; background:#edf5ff; color:#24496e; }
 #returnEstimateHeading { scroll-margin-top:12px; }
-@media(pointer:coarse) { .return-guide-unknown { min-height:38px; } }
 .return-side { grid-area:side; min-width:0; display:grid; align-content:start; gap:10px; }
-@container (min-width:560px) { .return-guide-questions { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container (min-width:520px) { .return-guide-question { grid-template-columns:minmax(0,29%) minmax(0,1fr); } }
 @media(min-width:680px) { .return-setup-fields { grid-template-columns:minmax(0,32%) minmax(0,1fr); } }
 @media(pointer:coarse) { .return-guide-choice { min-height:44px; } }
 
@@ -3386,7 +3378,8 @@ function renderReturnCalculator(editing = null) {
       }).join('') + '</ol>';
     guideBody.innerHTML = '<h3 class="return-guide-step-title" id="returnGuideStepTitle" tabindex="-1">' + esc(stage.title) + '</h3>' +
       '<div class="return-guide-questions">' + stage.questions.map(([key,label,choices]) =>
-        '<div class="return-guide-question"><fieldset><legend>' + esc(label) + '</legend><div class="return-guide-choices">' +
+        '<div class="return-guide-question" role="radiogroup" aria-labelledby="returnGuideLabel-' + key + '">' +
+        '<span class="return-guide-question-title" id="returnGuideLabel-' + key + '">' + esc(label) + '</span><div class="return-guide-choices">' +
         choices.map(([choice],index) => {
           const isSize = key === 'tamMonitor';
           const labelText = isSize
@@ -3396,9 +3389,9 @@ function renderReturnCalculator(editing = null) {
           return '<label class="return-guide-choice"><input type="radio" name="return-guide-' + key + '" data-return-question="' + key +
             '" value="' + index + '"' + (guideAnswers[key] === index ? ' checked' : '') +
             (isSize ? ' aria-label="' + esc(choice) + '"' : '') + '>' + labelText + '</label>';
-        }).join('') + '</div><label class="return-guide-unknown"><input type="radio" name="return-guide-' + key +
+        }).join('') + '<label class="return-guide-choice return-guide-unknown"><input type="radio" name="return-guide-' + key +
         '" data-return-question="' + key + '" value="' + returnUnknownAnswer + '"' +
-        (guideAnswers[key] === returnUnknownAnswer ? ' checked' : '') + '><span>' + returnUnknownLabel + '</span></label></fieldset></div>'
+        (guideAnswers[key] === returnUnknownAnswer ? ' checked' : '') + '><span>' + returnUnknownLabel + '</span></label></div></div>'
       ).join('') + '</div><p class="return-help return-guide-feedback" id="returnGuideFeedback" role="status" hidden></p>' +
       '<div class="return-guide-actions">' +
       (guideStep > 0 ? '<button type="button" class="btn outline" data-return-guide-action="back">Voltar</button>' : '') +
