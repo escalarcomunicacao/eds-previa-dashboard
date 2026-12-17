@@ -204,6 +204,7 @@
 .return-requirements {
   padding:6px 9px; border-radius:7px; background:#fff5e5; color:#774305; font-weight:600;
 }
+.return-guide-step-title + .return-requirements { margin-bottom:8px; }
 .return-guide-actions .return-requirements { flex:1 1 240px; align-self:center; margin-right:auto; }
 .return-output .return-method { margin:0 17px 9px; padding-bottom:3px; }
 .return-guidance {
@@ -3414,6 +3415,7 @@ function renderReturnCalculator(editing = null) {
           '<span class="return-guide-step-label">' + esc(label) + '</span><span class="return-guide-step-status">' + status + '</span></li>';
       }).join('') + '</ol>';
     guideBody.innerHTML = '<h3 class="return-guide-step-title" id="returnGuideStepTitle" tabindex="-1">' + esc(stage.title) + '</h3>' +
+      '<p class="return-help return-requirements" id="returnGuideDraftHelp" role="status" hidden></p>' +
       '<div class="return-guide-questions">' + stage.questions.map(([key,label,choices]) =>
         '<div class="return-guide-question"><fieldset><legend>' + esc(label) + '</legend><div class="return-guide-choices">' +
         choices.map(([choice],index) => {
@@ -3494,26 +3496,24 @@ function renderReturnCalculator(editing = null) {
   function customDaysInvalid() {
     return !fields.customDays.validity.valid || (fields.customDays.value !== '' && returnNumber(fields.customDays) === null);
   }
-  function hasReturnDetails() {
-    return selectedReturnDays() > 0 ||
-      Object.values(guideAnswers).some(answer => answer !== returnUnknownAnswer) ||
-      optionalFigures.some(input => returnNumber(input,input === fields.ads ? 1 : 100) !== null);
+  function draftNeedsAnswer() {
+    return simulation?.price == null && !Object.values(guideAnswers).some(answer => answer !== returnUnknownAnswer);
   }
   function updateReturnRequirements() {
     const nameMissing = !fields.siteName.value.trim();
-    const detailsMissing = !hasReturnDetails();
+    const answerMissing = draftNeedsAnswer();
     const periodMissing = !selectedReturnDays();
     const invalidDays = customDaysInvalid();
     const reviewedAll = Object.keys(guideAnswers).length === returnGuideQuestions.length;
     const nameMessage = 'Informe o nome do local para salvar.';
-    const draftMessage = 'Inclua um dado da simulação, como o período ou uma resposta sobre o local, para salvar o rascunho.';
+    const draftMessage = 'Responda pelo menos uma pergunta sobre o local para salvar o rascunho. A opção Ainda não sei fica pendente.';
     const periodMessage = invalidDays
       ? 'Informe uma quantidade inteira de dias, a partir de 1.'
       : 'Escolha o período de veiculação para ver o preço sugerido.';
 
     checkName = checkName && nameMissing;
     checkPeriod = checkPeriod && periodMissing;
-    checkDraft = checkDraft && detailsMissing;
+    checkDraft = checkDraft && answerMissing;
     showReturnMessage(nameHelp,checkName ? nameMessage : 'Informe o nome para salvar a simulação ou gerar o PDF.');
     nameHelp.classList.toggle('return-context-error',checkName);
     fields.siteName.setAttribute('aria-invalid',String(checkName));
@@ -3521,15 +3521,15 @@ function renderReturnCalculator(editing = null) {
     const periodError = checkPeriod || invalidDays;
     const showPeriodMessage = periodError || (periodMissing && reviewedAll);
     if (showPeriodMessage) showReturnMessage(periodHelp,periodMessage);
-    else showReturnMessage(periodHelp,checkDraft ? draftMessage : 'Em Fixo, a veiculação é contínua e a estimativa é mensal.');
+    else showReturnMessage(periodHelp,'Em Fixo, a veiculação é contínua e a estimativa é mensal.');
     periodHelp.classList.toggle('return-context-error',periodError);
     periodGroup.setAttribute('aria-invalid',String(checkPeriod && !customPeriodActive));
     fields.customDays.setAttribute('aria-invalid',String(invalidDays || (checkPeriod && customPeriodActive)));
 
-    const saveMessage = nameMissing && detailsMissing
-      ? 'Informe o nome do local e inclua pelo menos um dado da simulação para salvar.'
-      : nameMissing ? nameMessage : detailsMissing ? draftMessage : '';
-    showReturnMessage(saveRequirements,[saveMessage,invalidDays ? periodMessage : ''].filter(Boolean).join(' '));
+    showReturnMessage(saveRequirements,[
+      nameMissing ? nameMessage : '',answerMissing ? draftMessage : '',invalidDays ? periodMessage : ''
+    ].filter(Boolean).join(' '));
+    showReturnMessage($('#returnGuideDraftHelp',main),checkDraft ? draftMessage : '');
     const guideRequirements = $('#returnGuideRequirements',main);
     if (guideRequirements) {
       showReturnMessage(guideRequirements,reviewedAll
@@ -3568,12 +3568,13 @@ function renderReturnCalculator(editing = null) {
   function snapshot() {
     const name = fields.siteName.value.trim();
     const invalidDays = customDaysInvalid();
-    if (!name || invalidDays || !hasReturnDetails()) {
+    const answerMissing = draftNeedsAnswer();
+    if (!name || invalidDays || answerMissing) {
       checkName = !name;
-      checkDraft = !hasReturnDetails();
+      checkDraft = answerMissing;
       updateReturnRequirements();
-      const detailField = invalidDays || customPeriodActive ? fields.customDays : firstPeriod;
-      (checkName ? fields.siteName : detailField).focus();
+      const field = checkName ? fields.siteName : invalidDays ? fields.customDays : $('[data-return-question]',guideBody);
+      field.focus();
       return null;
     }
     const {customDays,cost,ads,margin,manual} = fields;
