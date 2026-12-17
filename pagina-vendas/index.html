@@ -3506,7 +3506,7 @@ function renderReturnCalculator(editing = null) {
     const invalidDays = customDaysInvalid();
     const reviewedAll = Object.keys(guideAnswers).length === returnGuideQuestions.length;
     const nameMessage = 'Informe o nome do local para salvar.';
-    const draftMessage = 'Responda pelo menos uma pergunta sobre o local para salvar o rascunho. A opção Ainda não sei fica pendente.';
+    const draftMessage = 'Responda pelo menos uma pergunta para salvar.';
     const periodMessage = invalidDays
       ? 'Informe uma quantidade inteira de dias, a partir de 1.'
       : 'Escolha o período de veiculação para ver o preço sugerido.';
